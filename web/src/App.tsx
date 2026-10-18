@@ -3,7 +3,9 @@ import { CountUp } from './components/CountUp'
 import { ProjectCard, type ProjectItem } from './components/ProjectCard'
 import { ProjectLightbox } from './components/ProjectLightbox'
 import { Careers } from './components/Careers'
+import { LogoMarquee, type ClientLogo } from './components/LogoMarquee'
 import { Wordmark } from './components/Wordmark'
+import clientLogos from './data/clientLogos.json'
 import {
   architectClients,
   builderClients,
@@ -19,6 +21,10 @@ import {
 import './index.css'
 
 type ClientTab = 'Architects' | 'Builders'
+
+const logos = clientLogos as ClientLogo[]
+const architectLogos = logos.filter((logo) => logo.category === 'architect')
+const builderLogos = logos.filter((logo) => logo.category === 'builder')
 
 function App() {
   const [scrolled, setScrolled] = useState(false)
@@ -336,7 +342,14 @@ function App() {
             <p className="section-lead">
               Practices and promoters Bourna has worked with over the years.
             </p>
+          </div>
 
+          <div className="marquees">
+            <LogoMarquee label="Architects" logos={architectLogos} direction="left" />
+            <LogoMarquee label="Builders & promoters" logos={builderLogos} direction="right" />
+          </div>
+
+          <div className="wrap">
             <div
               className="work-filters"
               style={{ marginTop: '2.5rem' }}

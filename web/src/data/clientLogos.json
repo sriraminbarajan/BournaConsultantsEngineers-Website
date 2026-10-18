@@ -1,0 +1,390 @@
+[
+  {
+    "name": "A N Builders",
+    "category": "builder",
+    "file": "clients/a-n-builders.jpg",
+    "website": "https://anbuilders.com/",
+    "source": "https://anbuilders.com/images/logo.jpg",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Abhimanyu Gardens",
+    "category": "builder",
+    "file": "clients/abhimanyu-gardens.png",
+    "website": "https://abhimanyugarden.com/",
+    "source": "https://abhimanyugarden.com/wp-content/uploads/2018/09/logo.png",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Acacia Homes",
+    "category": "builder",
+    "file": "clients/acacia-homes.png",
+    "website": "https://www.acaciahomess.com/",
+    "source": "https://www.acaciahomess.com/wp-content/themes/acaciahomes-2/images/logo.png",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Ansari Architects",
+    "category": "architect",
+    "file": "clients/ansari-architects.png",
+    "website": "https://ansariandassociates.com/",
+    "source": "https://ansariandassociates.com/wp-content/uploads/2025/04/ansari-architects.png",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Anush Foundation",
+    "category": "builder",
+    "file": "clients/anush-foundation.png",
+    "website": "https://anushfoundations.com/",
+    "source": "https://anushfoundations.com/wp-content/uploads/2022/09/Anush-Foundations_New1x1-scaled-e1712382292906-1024x686-removebg-preview.png",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Arc Developers",
+    "category": "builder",
+    "file": "clients/arc-developers.png",
+    "website": "https://arcdevelopers.in/",
+    "source": "https://arcdevelopers.in/img/logo/logo-new.png",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Architect Ranjan Daniel",
+    "category": "architect",
+    "file": "clients/architect-ranjan-daniel.png",
+    "website": "https://www.studioranjandaniel.com/",
+    "source": "http://static1.squarespace.com/static/63484781b2e6533cc6dd32cc/t/6390679f34992116bb15b8c8/1670408095609/Logo+Office+Website.png?format=1500w",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Architecture Plus Value",
+    "category": "architect",
+    "file": "clients/architecture-plus-value.png",
+    "website": "https://aplusv.in/",
+    "source": "https://aplusv.in/images/revised-logo-av.png",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "AVS Architects",
+    "category": "architect",
+    "file": "clients/avs-architects.jpg",
+    "website": "http://avsarchitects.com/",
+    "source": "http://avsarchitects.com/wp-content/uploads/2024/09/WhatsApp-Image-2024-04-22-at-3.09.59-PM.jpg",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "B & B Builders & Developers",
+    "category": "builder",
+    "file": "clients/b-b-builders-developers.svg",
+    "website": "https://bbbuilders.in/",
+    "source": "https://res2.yourwebsite.life/res/6a1eaf5eebfab7ebf96943bc/6a1eb005af420ca6833f9603",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Bara Architects",
+    "category": "architect",
+    "file": "clients/bara-architects.png",
+    "website": "https://baraarchitects.com/",
+    "source": "https://baraarchitects.com/wp-content/uploads/2025/06/bara-logo.png",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Bhoomi and Building",
+    "category": "builder",
+    "file": "clients/bhoomi-and-building.png",
+    "website": "https://www.bhoomiandbuildings.com/",
+    "source": "https://cdn.prod.website-files.com/69b7dffd63f3884964c96f2d/69b8432a54519fbf36e88286_B%26B%20logo.png",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Bhuvaneshwari Construction",
+    "category": "builder",
+    "file": "clients/bhuvaneshwari-construction.webp",
+    "website": "https://www.bcplindia.in/",
+    "source": "https://www.bcplindia.in/images/logo-full.webp?v=1",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Cheralathan Associates",
+    "category": "architect",
+    "file": "clients/cheralathan-associates.png",
+    "website": "https://www.carch.in/",
+    "source": "https://www.carch.in/assets/images/logo.png",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Chinnaswamy Associates",
+    "category": "builder",
+    "file": "clients/chinnaswamy-associates.png",
+    "website": "http://www.chinnasamyassociates.com/",
+    "source": "http://www.chinnasamyassociates.com/images/object793156248.png",
+    "fetched": "2026-10-18",
+    "tone": "dark"
+  },
+  {
+    "name": "Dolly Homes & Promoters",
+    "category": "builder",
+    "file": "clients/dolly-homes-promoters.jpg",
+    "website": "https://www.dollyhomes.com/",
+    "source": "https://www.dollyhomes.com/wp-content/uploads/2022/06/cropped-220318011503Dolly-logo.jpg",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Doshi Housing",
+    "category": "builder",
+    "file": "clients/doshi-housing.svg",
+    "website": "https://www.doshihousing.com/",
+    "source": "https://www.doshihousing.com/#inline-svg-1",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Floorspace Architects",
+    "category": "architect",
+    "file": "clients/floorspace-architects.jpg",
+    "website": "https://fspace.in/",
+    "source": "https://fspace.in/logo.jpg",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Green Valleys Shelters",
+    "category": "builder",
+    "file": "clients/green-valleys-shelters.png",
+    "website": "https://greenvalleys.in/",
+    "source": "https://greenvalleys.in/wp-content/uploads/2020/08/Logo-Ratina.png",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "GT Housing",
+    "category": "builder",
+    "file": "clients/gt-housing.png",
+    "website": "https://gtgroup.in/",
+    "source": "https://gtgroup.in/img/companies/gt-realty.png",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Hari Homes",
+    "category": "builder",
+    "file": "clients/hari-homes.png",
+    "website": "https://www.harihomes.in/",
+    "source": "https://www.harihomes.in/images/logo.png",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "India Builders",
+    "category": "builder",
+    "file": "clients/india-builders.png",
+    "website": "https://www.indiabuilders.in/",
+    "source": "https://www.indiabuilders.in/images/logo.png",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Invent Architect",
+    "category": "architect",
+    "file": "clients/invent-architect.png",
+    "website": "https://inventarchitects.com/",
+    "source": "https://inventarchitects.com/img/logo_2024.png",
+    "fetched": "2026-10-18",
+    "tone": "dark"
+  },
+  {
+    "name": "Jayswathi Construction",
+    "category": "builder",
+    "file": "clients/jayswathi-construction.png",
+    "website": "https://jayaswathy.com/",
+    "source": "https://jayaswathy.com/wp-content/uploads/2025/10/cropped-Logo-jayaswathy-1.png",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "K Square Architects",
+    "category": "architect",
+    "file": "clients/k-square-architects.png",
+    "website": "https://www.ksquarearchitects.com/",
+    "source": "https://www.ksquarearchitects.com/wp-content/uploads/2016/10/ksquarelogoblue.png",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Kanya Homes",
+    "category": "builder",
+    "file": "clients/kanya-homes.png",
+    "website": "https://www.kanyahomes.co.in/",
+    "source": "https://www.kanyahomes.co.in/assets/images/logo.png",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Karuppaswamy Builders",
+    "category": "builder",
+    "file": "clients/karuppaswamy-builders.png",
+    "website": "https://karuppaswamybuilders.in/",
+    "source": "https://karuppaswamybuilders.in/wp-content/uploads/2024/08/Karuppusamy-Builders-logo-04.png",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "LML Homes",
+    "category": "builder",
+    "file": "clients/lml-homes.png",
+    "website": "https://www.lmlhomes.in/",
+    "source": "https://www.lmlhomes.in/wp-content/uploads/2026/06/LML-Homes-Logo.png",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Macc Developers",
+    "category": "builder",
+    "file": "clients/macc-developers.png",
+    "website": "https://maccdevelopers.com/",
+    "source": "https://maccdevelopers.com/wp-content/uploads/2022/10/Macc-Logo-Png.png",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Madhurams",
+    "category": "builder",
+    "file": "clients/madhurams.png",
+    "website": "https://madhurams.com/",
+    "source": "https://madhurams.com/images/logo.png",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Mettupakkam Foundation",
+    "category": "builder",
+    "file": "clients/mettupakkam-foundation.png",
+    "website": "https://mfpl.in/",
+    "source": "https://mfpl.in/wp-content/uploads/2023/03/logo.png",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Nirmal Projects",
+    "category": "builder",
+    "file": "clients/nirmal-projects.png",
+    "website": "https://nirmalprojects.com/",
+    "source": "https://nirmalprojects.com/img/logo1.png",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Niropa Properties",
+    "category": "builder",
+    "file": "clients/niropa-properties.png",
+    "website": "https://www.niroopaproperties.com/",
+    "source": "https://www.niroopaproperties.com/images/logo.png",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Rajappa Shobana Architect",
+    "category": "architect",
+    "file": "clients/rajappa-shobana-architect.png",
+    "website": "https://www.rsachennai.com/",
+    "source": "https://www.rsachennai.com/rsa/uploads/2020/08/cropped-rsa-logo.png",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Rajparis Civil Construction",
+    "category": "builder",
+    "file": "clients/rajparis-civil-construction.svg",
+    "website": "https://rajparis.in/",
+    "source": "https://rajparis.in/wp-content/uploads/2025/05/rajparis-logo-new.svg",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Raunaq Foundations",
+    "category": "builder",
+    "file": "clients/raunaq-foundations.svg",
+    "website": "https://www.raunaqfoundations.com/",
+    "source": "https://www.raunaqfoundations.com/images/raunaq-logo.svg",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Real Value Promoters",
+    "category": "builder",
+    "file": "clients/real-value-promoters.png",
+    "website": "https://www.realvalue.in/",
+    "source": "https://www.realvalue.in/real_files/logo0000.png",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Rock Construction",
+    "category": "builder",
+    "file": "clients/rock-construction.png",
+    "website": "https://rockconstructionscompany.com/",
+    "source": "https://rockconstructionscompany.com/wp-content/uploads/2017/10/cropped-logo.png",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Rohini Properties",
+    "category": "builder",
+    "file": "clients/rohini-properties.svg",
+    "website": "https://rohinipropertydevelopers.in/",
+    "source": "https://cdn.prod.website-files.com/663a2dad38b6749e1dd484b0/663a303cb221880efd18b4fd_Rohini%20logo.svg",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Saamy Developers",
+    "category": "builder",
+    "file": "clients/saamy-developers.svg",
+    "website": "https://wisteriadevelopers.com/",
+    "source": "https://wisteriadevelopers.com/wp-content/uploads/2023/09/Saamy-Developers-1.svg",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Sreenivasa Housing",
+    "category": "builder",
+    "file": "clients/sreenivasa-housing.png",
+    "website": "https://sreenivashousing.com/",
+    "source": "https://sreenivashousing.com/assets/img/logo.png",
+    "fetched": "2026-10-18",
+    "tone": "dark"
+  },
+  {
+    "name": "Sreerosh Properties",
+    "category": "builder",
+    "file": "clients/sreerosh-properties.png",
+    "website": "https://www.sreerosh.com/",
+    "source": "https://www.sreerosh.com/wp-content/uploads/2024/07/proplogo.png",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Sreevaru Homes",
+    "category": "builder",
+    "file": "clients/sreevaru-homes.webp",
+    "website": "https://www.shreevaruhomes.com/",
+    "source": "https://www.shreevaruhomes.com/assets/img/sreelogo.webp",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Subbarao Associates",
+    "category": "architect",
+    "file": "clients/subbarao-associates.png",
+    "website": "https://www.subbaraoassociates.com/",
+    "source": "https://subbaraoassociates.com/front_assets/images/footer-logo.png",
+    "fetched": "2026-10-18",
+    "tone": "dark"
+  },
+  {
+    "name": "TSO Design Commune",
+    "category": "architect",
+    "file": "clients/tso-design-commune.png",
+    "website": "https://www.tsodc.com/",
+    "source": "https://www.tsodc.com//static/images/logo.png",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Vesta Builders",
+    "category": "builder",
+    "file": "clients/vesta-builders.png",
+    "website": "https://www.vesta-builders.in/",
+    "source": "https://www.vesta-builders.in/images/logo2.png",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Vijay Associates",
+    "category": "builder",
+    "file": "clients/vijay-associates.png",
+    "website": "https://vijayassociates.org/",
+    "source": "https://vijayassociates.org/images/logo.png",
+    "fetched": "2026-10-18"
+  },
+  {
+    "name": "Vikhan Shelters",
+    "category": "builder",
+    "file": "clients/vikhan-shelters.png",
+    "website": "https://vikaanshelters.com/",
+    "source": "https://vikaanshelters.com/wp-content/uploads/2024/07/vikaan_shelters_logo1.png",
+    "fetched": "2026-10-18"
+  }
+]
