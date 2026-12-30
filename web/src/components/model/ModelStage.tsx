@@ -9,7 +9,7 @@ import {
   WebGLRenderer,
 } from 'three'
 import { createBuilding } from './buildingModel'
-import { viewHeight, type Pose } from './pose'
+import { viewOf, type Pose } from './pose'
 
 type Props = {
   /** Changed in place by the scroll timeline. */
@@ -54,14 +54,14 @@ export default function ModelStage({ pose, onReady, onFail }: Props) {
     scene.add(building.root)
     scene.add(new HemisphereLight(0xffffff, 0xd8d2c6, 2.3))
     const sun = new DirectionalLight(0xfff8ec, 1.6)
-    sun.position.set(-34, 58, 46)
-    sun.target.position.set(0, 14, 0)
+    sun.position.set(-40, 100, 62)
+    sun.target.position.set(0, 20, 0)
     sun.castShadow = true
     sun.shadow.mapSize.setScalar(finePointer ? 2048 : 1024)
     sun.shadow.normalBias = 0.06
     sun.shadow.bias = -0.0004
     sun.shadow.radius = 3
-    Object.assign(sun.shadow.camera, { left: -42, right: 42, top: 48, bottom: -36, near: 5, far: 160 })
+    Object.assign(sun.shadow.camera, { left: -66, right: 66, top: 66, bottom: -66, near: 5, far: 260 })
     scene.add(sun, sun.target)
 
     const camera = new PerspectiveCamera()
@@ -80,19 +80,19 @@ export default function ModelStage({ pose, onReady, onFail }: Props) {
     const eased = { x: 0, y: 0 }
 
     const draw = (intro: number) => {
-      const yaw = pose.yaw + pose.live * (Math.sin(sway * 0.32) * 0.22 + eased.x * 0.09)
-      const pitch = pose.pitch + pose.live * eased.y * 0.035
-      const tall = viewHeight(pose, width / height)
-      const distance = tall / 2 / Math.tan((pose.fov * Math.PI) / 360)
-      camera.fov = pose.fov
+      const view = viewOf(pose, width, height)
+      const yaw = view.yaw + pose.live * (Math.sin(sway * 0.32) * 0.16 + eased.x * 0.09)
+      const pitch = view.pitch + pose.live * eased.y * 0.035
+      const distance = view.tall / 2 / Math.tan((view.fov * Math.PI) / 360)
+      camera.fov = view.fov
       camera.aspect = width / height
-      camera.near = Math.max(0.5, distance - 90)
-      camera.far = distance + 130
+      camera.near = Math.max(0.5, distance - 110)
+      camera.far = distance + 170
       // Moves the picture so the looked-at point lands at fx, fy.
-      camera.setViewOffset(width, height, (0.5 - pose.fx) * width, (0.5 - pose.fy) * height, width, height)
+      camera.setViewOffset(width, height, (0.5 - view.fx) * width, (0.5 - view.fy) * height, width, height)
       camera.rotation.set(-pitch, yaw, 0)
       back.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch))
-      camera.position.set(pose.tx, pose.ty, pose.tz).addScaledVector(back, distance)
+      camera.position.set(view.tx, view.ty, view.tz).addScaledVector(back, distance)
       building.apply(pose, intro)
       renderer.render(scene, camera)
     }

@@ -1,10 +1,9 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { firm } from '../data/content'
+import { finale, firm } from '../data/content'
 import { ErrorBoundary } from './ErrorBoundary'
-import { PhotoSlides } from './HeroPhotos'
-import { CUT_STOREY, FACE, faceRect, STOREY, type Pose } from './model/pose'
+import { clipAtLevel, CUT_STOREY, placePicture, ROOF, STOREY, type Pose } from './model/pose'
 import { Wordmark } from './Wordmark'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -33,42 +32,44 @@ const STEPS = [
 const STOPS = [0.36, 0.515, 0.69]
 
 type Shot = Pick<Pose, 'yaw' | 'pitch' | 'fov' | 'tx' | 'ty' | 'tz' | 'fitW' | 'fitH' | 'fx' | 'fy'>
-type Shots = Record<'open' | 'apart' | 'foundations' | 'frame' | 'floors' | 'front', Shot>
+type Shots = Record<'open' | 'apart' | 'foundations' | 'frame' | 'floors', Shot>
 
-const faceMiddle = { tx: (FACE.left + FACE.right) / 2, ty: (FACE.top + FACE.bottom) / 2, tz: FACE.z }
 const planLevel = CUT_STOREY * STOREY
 
-/** Wide screens: text on the left, building on the right. */
+/** Wide screens: text on the left, building on the right, running off the edge where it is too long. */
 const WIDE: Shots = {
-  open: { yaw: 0.62, pitch: 0.2, fov: 20, tx: 0, ty: 18, tz: 0, fitW: 78, fitH: 57, fx: 0.7, fy: 0.55 },
-  apart: { yaw: 0.86, pitch: 0.27, fov: 20, tx: 0, ty: 21, tz: 0, fitW: 104, fitH: 92, fx: 0.62, fy: 0.53 },
-  foundations: { yaw: 0.52, pitch: 0.26, fov: 28, tx: 1, ty: -5.6, tz: 0, fitW: 59, fitH: 34, fx: 0.71, fy: 0.54 },
-  frame: { yaw: 0.98, pitch: 0.06, fov: 32, tx: -1, ty: 11.5, tz: 0, fitW: 84, fitH: 71, fx: 0.7, fy: 0.53 },
-  floors: { yaw: 0, pitch: Math.PI / 2, fov: 4, tx: -1.4, ty: planLevel, tz: -1.4, fitW: 56, fitH: 28, fx: 0.65, fy: 0.54 },
-  front: { yaw: 0, pitch: 0, fov: 12, ...faceMiddle, fitW: 40, fitH: 53, fx: 0.5, fy: 0.56 },
+  open: { yaw: 0.8, pitch: 0.13, fov: 24, tx: 0, ty: 24, tz: 0, fitW: 122, fitH: 78, fx: 0.7, fy: 0.55 },
+  apart: { yaw: 0.8, pitch: 0.24, fov: 22, tx: 0, ty: 29, tz: 0, fitW: 150, fitH: 116, fx: 0.64, fy: 0.53 },
+  foundations: { yaw: 0.4, pitch: 0.24, fov: 24, tx: -20, ty: -5.6, tz: 0, fitW: 52, fitH: 33, fx: 0.74, fy: 0.55 },
+  frame: { yaw: 0.52, pitch: 0.05, fov: 30, tx: 0, ty: 20, tz: 0, fitW: 128, fitH: 84, fx: 0.71, fy: 0.54 },
+  floors: { yaw: 0, pitch: Math.PI / 2, fov: 4, tx: -42, ty: planLevel, tz: -1, fitW: 62, fitH: 26, fx: 0.42, fy: 0.54 },
 }
 
 /** Upright screens: text on top, building below it. */
 const TALL: Shots = {
-  open: { yaw: 0.62, pitch: 0.2, fov: 20, tx: 0.6, ty: 17, tz: 0, fitW: 34, fitH: 78, fx: 0.5, fy: 0.72 },
-  apart: { yaw: 0.86, pitch: 0.27, fov: 20, tx: 0, ty: 21, tz: 0, fitW: 36, fitH: 92, fx: 0.5, fy: 0.54 },
-  foundations: { yaw: 0.62, pitch: 0.3, fov: 28, tx: 3, ty: -6, tz: 1, fitW: 18, fitH: 39, fx: 0.5, fy: 0.62 },
-  frame: { yaw: 1.02, pitch: 0.1, fov: 30, tx: 0, ty: 11.5, tz: 0, fitW: 35, fitH: 82, fx: 0.5, fy: 0.62 },
+  open: { yaw: 1.02, pitch: 0.14, fov: 26, tx: 1, ty: 22, tz: 0, fitW: 56, fitH: 112, fx: 0.5, fy: 0.69 },
+  apart: { yaw: 1.08, pitch: 0.24, fov: 22, tx: 0, ty: 27, tz: 0, fitW: 58, fitH: 124, fx: 0.5, fy: 0.54 },
+  foundations: { yaw: 0.62, pitch: 0.3, fov: 28, tx: 27, ty: -6, tz: 1, fitW: 18, fitH: 39, fx: 0.5, fy: 0.64 },
+  frame: { yaw: 0.72, pitch: 0.08, fov: 32, tx: 18, ty: 18, tz: 0, fitW: 46, fitH: 98, fx: 0.52, fy: 0.64 },
   // The plan is turned to stand upright, so it fills a phone.
-  floors: { yaw: Math.PI / 2, pitch: Math.PI / 2, fov: 4, tx: -1.4, ty: planLevel, tz: -1.4, fitW: 23.5, fitH: 46, fx: 0.5, fy: 0.59 },
-  front: { yaw: 0, pitch: 0, fov: 12, ...faceMiddle, fitW: 23, fitH: 56, fx: 0.5, fy: 0.55 },
+  floors: { yaw: Math.PI / 2, pitch: Math.PI / 2, fov: 4, tx: -41, ty: planLevel, tz: -1.2, fitW: 19, fitH: 44, fx: 0.5, fy: 0.27 },
 }
 
 /** Short upright screens: the taller shots sit lower and smaller, clear of the captions. */
 const SHORT: Shots = {
   ...TALL,
-  frame: { ...TALL.frame, fitH: 92, fy: 0.65 },
-  floors: { ...TALL.floors, fitW: 27, fitH: 53, fy: 0.61 },
+  open: { ...TALL.open, fitH: 128, fy: 0.72 },
+  foundations: { ...TALL.foundations, fy: 0.68 },
+  frame: { ...TALL.frame, fitH: 116, fy: 0.68 },
+  floors: { ...TALL.floors, fitW: 21, fy: 0.35 },
 }
 
 const REST: Omit<Pose, keyof Shot> = {
-  wall: 0, spread: 0, ground: 1, found: 0, xray: 0, above: 1, slab: 1, cut: 0, plan: 0, live: 1,
+  match: 0, wall: 0, spread: 0, ground: 1, found: 0, xray: 0, above: 1, slab: 1, cut: 0, plan: 0, live: 1,
 }
+
+/** Heights between which the picture fills in, from just below ground to above the roof frame. */
+const [FILL_FROM, FILL_TO] = [-1, ROOF + 8]
 
 type Props = {
   scrolled: boolean
@@ -82,10 +83,10 @@ export function HeroModel({ scrolled, onPhoto, onFail }: Props) {
   const section = useRef<HTMLElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const photo = useRef<HTMLDivElement>(null)
+  const tower = useRef<HTMLDivElement>(null)
   const redraw = useRef<(() => void) | null>(null)
   const [pose] = useState<Pose>(() => ({ ...WIDE.open, ...REST }))
   const [load, setLoad] = useState(false)
-  const [open, setOpen] = useState(false)
 
   const ready = useCallback((fn: () => void) => {
     redraw.current = fn
@@ -101,39 +102,36 @@ export function HeroModel({ scrolled, onPhoto, onFail }: Props) {
     const el = section.current
     const box = stage.current
     const picture = photo.current
-    if (!el || !box || !picture) return
+    const cutout = tower.current
+    if (!el || !box || !picture || !cutout) return
     const mm = gsap.matchMedia(el)
 
     // `drift` is how far text moves as it leaves. On phones it only fades, as it sits under the header.
     // `hold` is the length of a stop compared with all the movement. Both match the heights in index.css.
     const build = (shots: Shots, drift: number, hold: number) => {
       Object.assign(pose, shots.open, REST)
-      const reveal = { slit: 0, grow: 0 }
+      const reveal = { fill: 0, scene: 0, push: 0 }
       let wasPhoto = false
-      let wasOpen = false
 
       const sync = () => {
         redraw.current?.()
 
-        // The photo starts as a slit in the middle of the front face, opens to the
-        // full face, then grows until it fills the screen.
-        const w = box.clientWidth
-        const h = box.clientHeight
-        const face = faceRect(pose, w, h)
-        const middle = (face.left + face.right) / 2
-        const half = ((face.right - face.left) / 2) * reveal.slit
-        const rest = 1 - reveal.grow
-        const inset = [face.top, w - (middle + half), h - face.bottom, middle - half]
-          .map((v) => `${Math.max(0, v * rest).toFixed(1)}px`)
-          .join(' ')
-        picture.style.visibility = reveal.slit > 0 ? 'visible' : 'hidden'
-        picture.style.clipPath = `inset(${inset})`
-        picture.style.setProperty('--zoom', String(1 + 0.16 * rest))
+        // First the building fills in, floor by floor, over its own drawing. Then the evening
+        // and the street come up around it.
+        picture.style.visibility = reveal.fill > 0 ? 'visible' : 'hidden'
+        if (reveal.fill > 0) {
+          const { pic, left, top, width, height } = placePicture(box.clientWidth, box.clientHeight)
+          picture.style.left = `${left}px`
+          picture.style.top = `${top}px`
+          picture.style.width = `${width}px`
+          picture.style.height = `${height}px`
+          picture.style.transform = `scale(${1 + 0.035 * reveal.push})`
+          cutout.style.clipPath = clipAtLevel(FILL_FROM + (FILL_TO - FILL_FROM) * reveal.fill, pic)
+        }
+        el.style.setProperty('--scene', reveal.scene.toFixed(4))
 
-        const isPhoto = reveal.grow > 0.8
-        const isOpen = reveal.grow > 0.995
+        const isPhoto = reveal.scene > 0.75
         if (isPhoto !== wasPhoto) onPhoto((wasPhoto = isPhoto))
-        if (isOpen !== wasOpen) setOpen((wasOpen = isOpen))
       }
 
       const tl = gsap.timeline({
@@ -201,17 +199,18 @@ export function HeroModel({ scrolled, onPhoto, onFail }: Props) {
       step(2, 0.635, 0.72)
       dwell(2, { fitW: shots.floors.fitW * 0.95, fitH: shots.floors.fitH * 0.95 })
 
-      // 5. Comes together, square to the front
-      move(shots.front, 0.7, 0.15)
+      // 5. Comes together, seen from where the picture was taken
+      tl.to(pose, { match: 1, duration: 0.17, ease: 'sine.inOut' }, at(0.7))
       set({ plan: 0 }, 0.7, 0.04)
-      set({ cut: 0 }, 0.71, 0.09)
-      set({ wall: 0 }, 0.745, 0.115)
-      set({ ground: 1 }, 0.79, 0.06)
+      set({ cut: 0 }, 0.71, 0.11)
+      set({ wall: 0 }, 0.755, 0.115)
+      set({ ground: 1 }, 0.8, 0.06)
 
-      // 6. The front opens into the photo
-      tl.to(reveal, { slit: 1, duration: 0.045, ease: 'power1.inOut' }, at(0.865))
-      tl.to(reveal, { grow: 1, duration: 0.075, ease: 'power1.in' }, at(0.905))
-      tl.fromTo('.hm-place', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.02 }, at(0.98))
+      // 6. The drawing becomes the real building, then its surroundings appear
+      tl.to(reveal, { fill: 1, duration: 0.15 }, at(0.885))
+      tl.to(reveal, { scene: 1, duration: 0.09, ease: 'sine.inOut' }, at(1.03))
+      tl.fromTo('.hm-place', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.03 }, at(1.1))
+      tl.to(reveal, { push: 1, duration: 0.12, ease: 'sine.out' }, at(1.08))
 
       sync()
       const watch = new ResizeObserver(sync)
@@ -219,7 +218,6 @@ export function HeroModel({ scrolled, onPhoto, onFail }: Props) {
       return () => {
         watch.disconnect()
         onPhoto(false)
-        setOpen(false)
       }
     }
 
@@ -239,10 +237,13 @@ export function HeroModel({ scrolled, onPhoto, onFail }: Props) {
           </ErrorBoundary>
         )}
 
-        <div ref={photo} className="hm-photo">
-          <PhotoSlides playing={open} />
-          <div className="hm-photo-shade" aria-hidden="true" />
+        <div ref={photo} className="hm-photo" aria-hidden="true">
+          <Picture className="hm-scene" onError={onFail} />
+          <div ref={tower} className="hm-tower">
+            <Picture onError={onFail} />
+          </div>
         </div>
+        <div className="hm-photo-shade" aria-hidden="true" />
 
         <div className="hm-screen">
           <div className="hm-intro">
@@ -274,9 +275,22 @@ export function HeroModel({ scrolled, onPhoto, onFail }: Props) {
               </li>
             ))}
           </ol>
-          <p className="hm-place">Built on our structural design.</p>
+          <p className="hm-place">
+            <span>{finale.name}</span>
+            Built on our structural design.
+          </p>
         </div>
       </div>
     </section>
+  )
+}
+
+/** The finished building. Upright screens get a version with more sky and ground. */
+function Picture({ className, onError }: { className?: string; onError: () => void }) {
+  return (
+    <picture>
+      <source media="not all and (min-aspect-ratio: 1/1)" srcSet={finale.tall} />
+      <img className={className} src={finale.wide} alt="" decoding="async" onError={onError} />
+    </picture>
   )
 }

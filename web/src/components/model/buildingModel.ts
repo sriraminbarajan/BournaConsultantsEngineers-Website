@@ -18,13 +18,14 @@ import {
   type Object3D,
 } from 'three'
 import {
-  BAY,
+  CORES,
   CUT_STOREY,
   GRID_X,
   GRID_Z,
+  LENGTH,
   STOREY,
   STOREYS,
-  WING_STOREYS,
+  WIDTH,
   type Pose,
 } from './pose'
 
@@ -36,18 +37,21 @@ const FRAME = 0x47806a
 const CONCRETE = 0xe4dfd5
 const STEEL = 0x4a4d49
 
-const COLUMN = 0.55
-const BEAM_W = 0.32
+/** Columns are slim along the building, so they stay inside the walls. */
+const COLUMN = 0.75
+const COLUMN_W = 0.45
+const BEAM_W = 0.3
 const BEAM_D = 0.5
 const SLAB_T = 0.2
-/** Slab edge beyond the outer column line. */
-const OVERHANG = 0.4
 
-const TOWER_RIGHT = GRID_X[3]
+const LEFT_END = -LENGTH / 2
+const RIGHT_END = LENGTH / 2
+const FRONT_FACE = WIDTH / 2
+const BACK_FACE = -WIDTH / 2
 const LEFT = GRID_X[0]
-const RIGHT = GRID_X[5]
+const RIGHT = GRID_X[GRID_X.length - 1]
 const BACK = GRID_Z[0]
-const FRONT = GRID_Z[3]
+const FRONT = GRID_Z[2]
 
 /** Collects boxes into one solid mesh and one set of edge lines. */
 class Batch {
@@ -138,7 +142,7 @@ class Wall {
     private plane: number,
   ) {}
 
-  private at(u: number, y: number, out: number): [number, number, number] {
+  at(u: number, y: number, out: number): [number, number, number] {
     if (this.side === 'front') return [u, y, this.plane + out]
     if (this.side === 'back') return [u, y, this.plane - out]
     if (this.side === 'right') return [this.plane + out, y, u]
@@ -162,186 +166,230 @@ class Wall {
   }
 }
 
-/** Glass front with slim upright fins between the column lines. */
-function finWall(w: Wall, u0: number, u1: number, balconyBay: number | null) {
-  w.add(u0 - 0.4, u1 + 0.4, 0, STOREY - 0.6, 0.3, 0.38, false, true)
-  w.add(u0 - 0.5, u1 + 0.5, STOREY - 0.62, STOREY, 0.3, 0.58)
-  const bays = Math.round((u1 - u0) / BAY)
-  for (let i = 0; i <= bays; i++) {
-    const u = u0 + i * BAY
-    w.add(u - 0.27, u + 0.27, 0, STOREY, 0.38, 0.78)
+/** Distance from the near (right-hand) end of the building, as measured along the picture. */
+const fromEnd = (u: number) => RIGHT_END - u
+
+type Opening = { from: number; to: number; kind: 'french' | 'balcony' | 'recess' | 'window' }
+
+/** Openings along the front of a typical floor. */
+const OPENINGS: Opening[] = (
+  [
+    [2.6, 3.5, 'window'],
+    [4.6, 6.2, 'window'],
+    [7.4, 10.7, 'recess'],
+    [12.4, 14.9, 'french'],
+    [17, 19, 'french'],
+    [24.75, 25.5, 'window'],
+    [26.8, 28.2, 'window'],
+    [29.3, 32.5, 'balcony'],
+    [33.6, 35.8, 'french'],
+    [38.1, 40.3, 'french'],
+    [41.4, 43.7, 'recess'],
+    [45.7, 48.5, 'french'],
+    [50.9, 52.9, 'french'],
+    [58.6, 59.2, 'window'],
+    [60.2, 62, 'window'],
+    [63.4, 67.8, 'balcony'],
+    [69.05, 70.5, 'french'],
+  ] as [number, number, Opening['kind']][]
+).map(([a, b, kind]) => ({ from: fromEnd(b), to: fromEnd(a), kind }))
+
+/** Lengths of the front with a projecting band at every floor. The plain strips between are the stair towers. */
+const BANDS = [[2.1, 16.1], [24.4, 49.5], [58.3, 74]].map(([a, b]) => [fromEnd(b), fromEnd(a)])
+const STRIPS = [[16.1, 24.4], [49.5, 58.3]].map(([a, b]) => [fromEnd(b), fromEnd(a)])
+
+/** The long front: tall windows, balconies and small windows between projecting floor bands. */
+function frontWall(w: Wall) {
+  let from = LEFT_END
+  const pier = (to: number) => {
+    if (to - from > 0.01) w.add(from, to, 0, STOREY, -0.2, 0, false)
   }
-  for (let i = 0; i < bays; i++) {
-    const a = u0 + i * BAY
-    if (i === balconyBay) {
-      w.add(a + 0.27, a + BAY - 0.27, 0, 0.16, 0.38, 2)
-      w.add(a + 0.27, a + BAY - 0.27, 1.08, 1.16, 1.9, 2)
-      for (let k = 0; k <= 9; k++) {
-        const u = a + 0.32 + (k * (BAY - 0.64)) / 9
-        w.add(u - 0.025, u + 0.025, 0.16, 1.08, 1.93, 1.98, false)
-        w.solid.line(
-          [u, 0.16, w['plane'] + 1.98],
-          [u, 1.08, w['plane'] + 1.98],
-        )
-      }
+  for (const { from: a, to: b, kind } of OPENINGS) {
+    pier(a)
+    from = b
+    const [sill, head] = kind === 'window' ? [1.62, 2.66] : [0.1, 2.78]
+    w.add(a, b, 0, sill, -0.2, 0, false)
+    w.add(a, b, head, STOREY, -0.2, 0, false)
+    w.outline(a, b, kind === 'window' ? sill : 0.6, head, 0)
+    if (kind === 'window') {
+      w.add(a, b, sill, head, -0.16, -0.1, false, true)
       continue
     }
-    for (let k = 1; k <= 3; k++) {
-      const u = a + (k * BAY) / 4
-      w.add(u - 0.06, u + 0.06, 0, STOREY - 0.62, 0.38, 0.68)
+    if (kind === 'french') {
+      w.add(a, b, sill, head, -0.16, -0.1, false, true)
+      const mid = (a + b) / 2
+      w.add(mid - 0.05, mid + 0.05, sill, head, -0.1, -0.02)
+      continue
+    }
+    // Set back behind the front, with a door in the back wall.
+    w.add(a, b, 0.1, head, -1.5, -1.4, false)
+    w.add(a, a + 0.08, 0.1, head, -1.4, -0.2, false)
+    w.add(b - 0.08, b, 0.1, head, -1.4, -0.2, false)
+    const door = b - (b - a) * 0.36
+    w.add(door, b - 0.3, 0.1, 2.4, -1.4, -1.34, true, true)
+    if (kind === 'balcony') {
+      w.add(a, b, 0.6, 1.5, -0.1, -0.05, false, true)
+      w.add(a, b, 1.5, 1.57, -0.12, -0.02)
     }
   }
-}
-
-/** Horizontal sun blades in front of glass, used on the low wing. */
-function bladeWall(w: Wall, u0: number, u1: number) {
-  w.add(u0, u1 + 0.4, 0, STOREY - 0.5, 0.3, 0.38, false, true)
-  w.add(u0, u1 + 0.5, STOREY - 0.5, STOREY, 0.3, 0.58)
-  for (let k = 0; k < 4; k++) {
-    const y = 0.42 + k * 0.62
-    w.add(u0 + 0.3, u1 + 0.5, y, y + 0.08, 0.38, 0.85)
+  pier(RIGHT_END)
+  for (const [a, b] of BANDS) w.add(a, b, -0.42, 0.6, -0.02, 0.26)
+  for (const [a, b] of STRIPS) {
+    for (const u of [a, b]) w.solid.line(w.at(u, 0, 0.01), w.at(u, STOREY, 0.01))
   }
+  for (const u of [LEFT_END, RIGHT_END]) w.solid.line(w.at(u, 0, 0), w.at(u, STOREY, 0))
 }
 
-/** Plain wall with two windows per bay. */
-function punchedWall(w: Wall, u0: number, u1: number) {
-  const a = u0 - 0.4
-  const b = u1 + 0.4
-  const [sill, head] = [0.95, 2.55]
-  w.add(a, b, 0.05, STOREY - 0.05, 0.28, 0.34, false, true)
-  w.add(a, b, 0, sill, 0.34, 0.56, false)
-  w.add(a, b, head, STOREY, 0.34, 0.56, false)
-  w.outline(a, b, 0, STOREY, 0.56)
+/** The short end: a balcony across the full width of every floor. */
+function endWall(w: Wall) {
+  const [a, b] = [BACK_FACE, FRONT_FACE]
+  w.add(a, a + 0.45, 0, STOREY, -1.9, 0)
+  w.add(a + 0.45, b - 0.2, 0, 1.1, -0.18, 0.04)
+  w.add(a + 0.45, b - 0.2, 1.1, 2.02, -0.1, -0.05, false, true)
+  w.add(a + 0.45, b - 0.2, 2.02, 2.09, -0.12, -0.02)
+  w.add(a + 0.45, b - 0.2, 0, STOREY, -2, -1.9, false)
+  for (const [p, q] of [[-4.2, -2.4], [-1.2, 1.2], [2, 5]]) w.add(p, q, 0.1, 2.5, -1.9, -1.84, true, true)
+}
+
+/** Plain wall with one window per bay. */
+function punchedWall(w: Wall, lines: number[], a: number, b: number) {
+  const [sill, head] = [1, 2.6]
+  w.add(a, b, 0, sill, -0.2, 0, false)
+  w.add(a, b, head, STOREY, -0.2, 0, false)
+  w.outline(a, b, 0, STOREY, 0)
   let from = a
-  const bays = Math.round((u1 - u0) / BAY)
-  for (let i = 0; i < bays; i++) {
-    for (const mid of [1.45, 3.55]) {
-      const c = u0 + i * BAY + mid
-      w.add(from, c - 0.65, sill, head, 0.34, 0.56, false)
-      w.outline(c - 0.65, c + 0.65, sill, head, 0.56)
-      from = c + 0.65
-    }
+  for (let i = 0; i < lines.length - 1; i++) {
+    const c = (lines[i] + lines[i + 1]) / 2
+    w.add(from, c - 0.8, sill, head, -0.2, 0, false)
+    w.add(c - 0.8, c + 0.8, sill, head, -0.16, -0.1, false, true)
+    w.outline(c - 0.8, c + 0.8, sill, head, 0)
+    from = c + 0.8
   }
-  w.add(from, b, sill, head, 0.34, 0.56, false)
+  w.add(from, b, sill, head, -0.2, 0, false)
 }
 
-/** Ground floor: glass set back behind the columns. */
-function lobbyWall(w: Wall, u0: number, u1: number, inset: number) {
-  w.add(u0, u1, 0, STOREY - 0.5, -inset - 0.08, -inset, true, true)
-  w.add(u0 - inset - 0.45, u1 + inset + 0.45, STOREY - 0.62, STOREY, 0.2, 0.58)
-  const n = Math.round((u1 - u0) / 1.6)
-  for (let k = 0; k <= n; k++) {
-    const u = u0 + (k * (u1 - u0)) / n
-    w.add(u - 0.05, u + 0.05, 0, STOREY - 0.5, -inset, -inset + 0.12)
+/** Stair towers, parapets and the open steel frame over the near end. Heights are above the roof slab. */
+function roofTop() {
+  const top = new Batch()
+  const block = (u0: number, u1: number, y0: number, y1: number, z0: number, z1: number, edges = true) =>
+    top.box(fromEnd((u0 + u1) / 2), STOREY + (y0 + y1) / 2, (z0 + z1) / 2, u1 - u0, y1 - y0, z1 - z0, edges)
+  const HIGH = 6.6
+
+  // Parapets
+  block(0, 13, 0, 2.65, FRONT_FACE - 0.2, FRONT_FACE)
+  block(0, 0.2, 0, 2.65, BACK_FACE, FRONT_FACE - 0.2)
+  block(24.4, 49.5, 0, 0.6, FRONT_FACE - 0.2, FRONT_FACE + 0.2)
+  block(58.3, 74, 0, 0.6, FRONT_FACE - 0.2, FRONT_FACE + 0.2)
+  block(0.2, 74, 0, 1, BACK_FACE, BACK_FACE + 0.2)
+  block(73.8, 74, 0, 0.6, BACK_FACE + 0.2, FRONT_FACE - 0.2)
+
+  // Stair towers and the plant room
+  block(13, 24.4, 0, HIGH, -2, FRONT_FACE)
+  block(24.4, 37.1, 0, HIGH, -2, FRONT_FACE - 0.7)
+  block(49.5, 58.3, 0, HIGH, FRONT_FACE - 1.4, FRONT_FACE)
+  block(68, 73.6, 0, HIGH, 1.4, FRONT_FACE - 0.1)
+  for (let k = 0; k < 8; k++) block(49.6, 58.2, 5.9, 6.2, 3.9 - k * 0.7, 4.05 - k * 0.7)
+
+  // Steel frame
+  const [zf, zb] = [FRONT_FACE - 0.1, BACK_FACE + 0.6]
+  const posts = [2.2, 4.9, 7.6, 10.3, 12.9]
+  for (const u of posts) {
+    block(u - 0.09, u + 0.09, HIGH - 0.25, HIGH, zb, zf)
+    for (const z of [zf, 0, zb]) block(u - 0.09, u + 0.09, 0, HIGH - 0.25, z - 0.09, z + 0.09)
   }
+  for (let k = 0; k <= 4; k++) {
+    const z = zf + ((zb - zf) * k) / 4
+    block(2.2, 12.9, HIGH - 0.2, HIGH - 0.05, z - 0.07, z + 0.07)
+  }
+  for (const y of [3.6, 5]) {
+    block(2.2, 12.9, y - 0.06, y + 0.06, zf - 0.06, zf + 0.06)
+    block(2.14, 2.26, y - 0.06, y + 0.06, zb, zf)
+  }
+  return top
 }
 
 function buildWalls(storey: number): { side: Side | 'top'; solid: Batch; glass: Batch }[] {
-  const wing = storey < WING_STOREYS
-  const right = wing ? RIGHT : TOWER_RIGHT
-  const front = new Wall('front', FRONT)
-  const back = new Wall('back', BACK)
-  const left = new Wall('left', LEFT)
-  const rightWall = new Wall('right', right)
-
+  const front = new Wall('front', FRONT_FACE)
+  const back = new Wall('back', BACK_FACE)
+  const left = new Wall('left', LEFT_END)
+  const right = new Wall('right', RIGHT_END)
   if (storey === 0) {
-    const inset = 1.4
-    lobbyWall(front, LEFT + inset, RIGHT - inset, inset)
-    lobbyWall(back, LEFT + inset, RIGHT - inset, inset)
-    lobbyWall(left, BACK + inset, FRONT - inset, inset)
-    lobbyWall(rightWall, BACK + inset, FRONT - inset, inset)
-    // Entrance canopy.
-    front.add(-7.2, -2.8, 2.35, 2.5, 0.58, 3.2)
+    // Open stilt level: only the stair lobbies and the panel at the near corner are walled.
+    for (const [a, b] of STRIPS) {
+      front.add(a, b, 0, STOREY, -0.2, 0)
+      back.add(a, b, 0, STOREY, -0.2, 0)
+    }
+    front.add(fromEnd(2.1), RIGHT_END, 0, STOREY, -0.2, 0)
+    right.add(FRONT_FACE - 1.4, FRONT_FACE - 0.2, 0, STOREY, -0.2, 0)
   } else {
-    finWall(front, LEFT, TOWER_RIGHT, 2)
-    if (wing) bladeWall(front, TOWER_RIGHT, RIGHT)
-    punchedWall(back, LEFT, right)
-    punchedWall(left, BACK, FRONT)
-    punchedWall(rightWall, BACK, FRONT)
+    frontWall(front)
+    punchedWall(back, GRID_X, LEFT_END, RIGHT_END)
+    punchedWall(left, GRID_Z, BACK_FACE, FRONT_FACE)
+    endWall(right)
   }
-
   const parts: { side: Side | 'top'; solid: Batch; glass: Batch }[] = [
     { side: 'front', solid: front.solid, glass: front.glass },
     { side: 'back', solid: back.solid, glass: back.glass },
     { side: 'left', solid: left.solid, glass: left.glass },
-    { side: 'right', solid: rightWall.solid, glass: rightWall.glass },
+    { side: 'right', solid: right.solid, glass: right.glass },
   ]
-
-  const top = new Batch()
-  if (storey === STOREYS - 1) {
-    const w = TOWER_RIGHT - LEFT + 1.1
-    const cx = (TOWER_RIGHT + LEFT) / 2
-    const d = FRONT - BACK + 1.1
-    top.box(cx, STOREY + 0.5, FRONT + 0.45, w, 1, 0.2)
-    top.box(cx, STOREY + 0.5, BACK - 0.45, w, 1, 0.2)
-    top.box(LEFT - 0.45, STOREY + 0.5, 0, 0.2, 1, d - 0.4)
-    top.box(TOWER_RIGHT + 0.45, STOREY + 0.5, 0, 0.2, 1, d - 0.4)
-    // Lift and stair head over the core, then a light roof pergola.
-    top.box(-5, STOREY + 1.6, 0, 5.6, 3.2, 5.6)
-    top.box(-5, STOREY + 3.3, 0, 6.2, 0.2, 6.2)
-    for (let k = 0; k <= 10; k++) top.box(-11.6 + k * 1.32, STOREY + 2.5, 5.4, 0.1, 0.2, 3.6)
-    for (const z of [3.8, 7]) top.box(-5, STOREY + 2.35, z, 13.6, 0.14, 0.14)
-    for (const x of [-11.5, -5, 1.5]) for (const z of [3.8, 7]) top.box(x, STOREY + 1.15, z, 0.16, 2.3, 0.16)
-  }
-  if (storey === WING_STOREYS - 1) {
-    const w = RIGHT - TOWER_RIGHT
-    const cx = (RIGHT + TOWER_RIGHT) / 2 + 0.55
-    top.box(cx, STOREY + 0.45, FRONT + 0.45, w - 0.05, 0.9, 0.2)
-    top.box(cx, STOREY + 0.45, BACK - 0.45, w - 0.05, 0.9, 0.2)
-    top.box(RIGHT + 0.45, STOREY + 0.45, 0, 0.2, 0.9, FRONT - BACK + 0.7)
-    for (const z of [-4.6, 0, 4.6]) top.box(9.6, STOREY + 0.35, z, 3.4, 0.7, 1.4)
-  }
-  parts.push({ side: 'top', solid: top, glass: new Batch() })
+  if (storey === STOREYS - 1) parts.push({ side: 'top', solid: roofTop(), glass: new Batch() })
   return parts
 }
 
-const columnLines = (wing: boolean) => (wing ? GRID_X : GRID_X.slice(0, 4))
-const isCoreX = (i: number) => i === 1
-const isCoreZ = (j: number) => j === 1
+/** Grid lines that are walls of a lift and stair core rather than rows of columns. */
+const isCoreLine = (i: number) => CORES.some((c) => i === c || i === c + 1)
+const isCoreBay = (i: number) => CORES.includes(i)
 
-/** Columns and the concrete core around the lifts and stairs, for one storey. */
-function buildColumns(wing: boolean) {
+/** Columns and the concrete cores around the lifts and stairs, for one storey. */
+function buildColumns() {
   const b = new Batch()
-  // Full storey height, so columns and core run unbroken through every floor.
+  // Full storey height, so columns and cores run unbroken through every floor.
   const h = STOREY - 0.01
-  for (const x of columnLines(wing)) for (const z of GRID_Z) b.box(x, h / 2, z, COLUMN, h, COLUMN)
-  const [x0, x1, z0, z1] = [GRID_X[1], GRID_X[2], GRID_Z[1], GRID_Z[2]]
-  const clear = BAY - COLUMN
-  const cx = (x0 + x1) / 2
-  b.box(cx, h / 2, z0, clear, h, 0.26)
-  b.box(x0, h / 2, 0, 0.26, h, clear)
-  b.box(x1, h / 2, 0, 0.26, h, clear)
-  // Front of the core has a doorway with a beam over it.
-  b.box(cx - 1.45, h / 2, z1, clear - 2.9, h, 0.26)
-  b.box(cx + 1.45, h / 2, z1, clear - 2.9, h, 0.26)
-  b.box(cx, h - 0.45, z1, 1.35, 0.9, 0.26)
-  // Wall between the lifts and the stairs.
-  b.box(cx, h / 2, -0.2, clear, h, 0.2)
+  GRID_X.forEach((x, i) => {
+    if (!isCoreLine(i)) for (const z of GRID_Z) b.box(x, h / 2, z, COLUMN_W, h, COLUMN)
+  })
+  const [z0, z1] = [GRID_Z[0], GRID_Z[2]]
+  for (const c of CORES) {
+    const [x0, x1] = [GRID_X[c], GRID_X[c + 1]]
+    const cx = (x0 + x1) / 2
+    const w = x1 - x0 + 0.26
+    for (const x of [x0, x1]) {
+      // A corridor runs through the core.
+      b.box(x, h / 2, (z0 - 1) / 2, 0.26, h, -1 - z0)
+      b.box(x, h / 2, (z1 + 1) / 2, 0.26, h, z1 - 1)
+    }
+    b.box(cx, h / 2, z0, w, h, 0.26)
+    b.box(cx, h / 2, -1.13, w - 0.52, h, 0.26)
+    // The stair side has a tall window to the front.
+    for (const s of [-1, 1]) b.box(cx + s * (w / 2 - 0.45), h / 2, z1, 0.9, h, 0.26)
+    b.box(cx, h - 0.25, z1, w - 1.8, 0.5, 0.26)
+  }
   return b
 }
 
 /** Beams run from column face to column face, directly under the slab. */
-function buildBeams(wing: boolean) {
+function buildBeams() {
   const b = new Batch()
-  const xs = columnLines(wing)
   const y = STOREY - SLAB_T - BEAM_D / 2
-  const clear = BAY - COLUMN
-  xs.forEach((x, i) =>
-    GRID_Z.forEach((z, j) => {
-      const coreRow = j === 1 || j === 2
-      const coreCol = i === 1 || i === 2
-      if (i < xs.length - 1 && !(isCoreX(i) && coreRow)) b.box(x + BAY / 2, y, z, clear, BEAM_D, BEAM_W)
-      if (j < GRID_Z.length - 1 && !(isCoreZ(j) && coreCol)) b.box(x, y, z + BAY / 2, BEAM_W, BEAM_D, clear)
-    }),
-  )
+  GRID_X.forEach((x, i) => {
+    const next = GRID_X[i + 1]
+    for (const z of GRID_Z) {
+      if (next !== undefined && !isCoreBay(i)) b.box((x + next) / 2, y, z, next - x - COLUMN_W, BEAM_D, BEAM_W)
+    }
+    if (isCoreLine(i)) {
+      // Over the corridor opening in the core wall.
+      b.box(x, STOREY - SLAB_T - 0.3, 0, 0.26, 0.6, 2)
+      return
+    }
+    for (let j = 0; j < 2; j++) {
+      b.box(x, y, (GRID_Z[j] + GRID_Z[j + 1]) / 2, BEAM_W, BEAM_D, GRID_Z[j + 1] - GRID_Z[j] - COLUMN)
+    }
+  })
   return b
 }
 
-function buildSlab(wing: boolean) {
-  const right = wing ? RIGHT : TOWER_RIGHT
-  const w = right - LEFT + OVERHANG * 2
-  return new Batch().box((LEFT + right) / 2, STOREY - SLAB_T / 2, 0, w, SLAB_T, FRONT - BACK + OVERHANG * 2)
-}
+const buildSlab = () => new Batch().box(0, STOREY - SLAB_T / 2, 0, LENGTH - 0.5, SLAB_T, WIDTH - 0.5)
 
 const PILE_R = 0.3
 /** Piles stand three diameters apart. */
@@ -351,7 +399,7 @@ const CAP_BOTTOM = -2.4
 const PILE_TOE = -14.4
 
 /**
- * Bored piles under a cap at every column, one large piled cap under the core, and tie beams between them.
+ * Bored piles under a cap at every column, one large piled cap under each core, and tie beams between them.
  * Only the front row turns see-through, so its steel is read against the solid piles behind.
  */
 function buildFoundations() {
@@ -371,15 +419,15 @@ function buildFoundations() {
     }
   }
   const columnCage = (cx: number, cz: number) => {
-    const o = COLUMN / 2 - 0.07
+    const [ox, oz] = [COLUMN_W / 2 - 0.07, COLUMN / 2 - 0.07]
     const y0 = CAP_BOTTOM + 0.2
     for (const [dx, dz] of [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]]) {
-      steel.box(cx + dx * o, y0 / 2, cz + dz * o, 0.05, -y0, 0.05, false)
+      steel.box(cx + dx * ox, y0 / 2, cz + dz * oz, 0.05, -y0, 0.05, false)
     }
     for (let y = y0 + 0.2; y < -0.1; y += 0.24) {
       for (const s of [-1, 1]) {
-        steel.box(cx, y, cz + s * o, o * 2, 0.025, 0.025, false)
-        steel.box(cx + s * o, y, cz, 0.025, 0.025, o * 2, false)
+        steel.box(cx, y, cz + s * oz, ox * 2, 0.025, 0.025, false)
+        steel.box(cx + s * ox, y, cz, 0.025, 0.025, oz * 2, false)
       }
     }
   }
@@ -400,43 +448,50 @@ function buildFoundations() {
     const n = Math.floor(((CAP_BOTTOM - y0) / pitch) * turn)
     for (let k = 0; k < n; k++) steel.line(at(k), at(k + 1))
   }
-  /** A square cap over `n` by `n` piles. */
-  const pileCap = (cx: number, cz: number, n: number, gap: number, shown = false) => {
-    const size = (n - 1) * gap + PILE_R * 2 + 0.3
+  /** A cap over `nx` by `nz` piles. */
+  const pileCap = (cx: number, cz: number, nx: number, nz: number, gap: number, shown = false) => {
+    const size = (n: number) => (n - 1) * gap + PILE_R * 2 + 0.3
     const batch = shown ? front : concrete
-    batch.box(cx, (CAP_TOP + CAP_BOTTOM) / 2, cz, size, CAP_TOP - CAP_BOTTOM, size)
-    for (let i = 0; i < n; i++) {
-      for (let j = 0; j < n; j++) {
-        const x = cx + (i - (n - 1) / 2) * gap
-        const z = cz + (j - (n - 1) / 2) * gap
+    batch.box(cx, (CAP_TOP + CAP_BOTTOM) / 2, cz, size(nx), CAP_TOP - CAP_BOTTOM, size(nz))
+    for (let i = 0; i < nx; i++) {
+      for (let j = 0; j < nz; j++) {
+        const x = cx + (i - (nx - 1) / 2) * gap
+        const z = cz + (j - (nz - 1) / 2) * gap
         batch.shaft(x, z, PILE_R, PILE_TOE, CAP_BOTTOM)
         if (shown) pileCage(x, z)
         piles.push([x, z])
       }
     }
-    return size
+    return size(nx)
   }
 
-  GRID_X.forEach((x, i) =>
-    GRID_Z.forEach((z, j) => {
-      stubs.box(x, CAP_TOP / 2, z, COLUMN, -CAP_TOP, COLUMN)
-      if ((i === 1 || i === 2) && (j === 1 || j === 2)) return
+  GRID_X.forEach((x, i) => {
+    if (isCoreLine(i)) return
+    for (const z of GRID_Z) {
+      stubs.box(x, CAP_TOP / 2, z, COLUMN_W, -CAP_TOP, COLUMN)
       const shown = z === FRONT
-      const size = pileCap(x, z, 2, PILE_GAP, shown)
-      if (!shown) return
+      const size = pileCap(x, z, 2, 2, PILE_GAP, shown)
+      if (!shown) continue
       columnCage(x, z)
       mat(x, z, size, CAP_BOTTOM + 0.14, 0.26)
-    }),
-  )
-  pileCap(-5, 0, 4, 2.2)
+    }
+  })
+  for (const c of CORES) {
+    const [x0, x1] = [GRID_X[c], GRID_X[c + 1]]
+    pileCap((x0 + x1) / 2, 0, 3, 6, 2)
+    for (const x of [x0, x1]) stubs.box(x, CAP_TOP / 2, 0, 0.26, -CAP_TOP, FRONT - BACK)
+  }
 
-  const clear = BAY - COLUMN
-  GRID_X.forEach((x, i) =>
-    GRID_Z.forEach((z, j) => {
-      if (i < GRID_X.length - 1) stubs.box(x + BAY / 2, -0.35, z, clear, 0.45, BEAM_W)
-      if (j < GRID_Z.length - 1) stubs.box(x, -0.35, z + BAY / 2, BEAM_W, 0.45, clear)
-    }),
-  )
+  GRID_X.forEach((x, i) => {
+    const next = GRID_X[i + 1]
+    for (const z of GRID_Z) {
+      if (next !== undefined && !isCoreBay(i)) stubs.box((x + next) / 2, -0.35, z, next - x - COLUMN_W, 0.45, BEAM_W)
+    }
+    if (isCoreLine(i)) return
+    for (let j = 0; j < 2; j++) {
+      stubs.box(x, -0.35, (GRID_Z[j] + GRID_Z[j + 1]) / 2, BEAM_W, 0.45, GRID_Z[j + 1] - GRID_Z[j] - COLUMN)
+    }
+  })
   return { concrete, front, stubs, steel, piles }
 }
 
@@ -475,37 +530,42 @@ function buildPlanLines() {
   const grid = new Batch()
   const detail = new Batch()
   const y = 0.03
-  const over = 2.6
+  const over = 2
   for (const x of GRID_X) grid.line([x, y, BACK - over], [x, y, FRONT + over])
   for (const z of GRID_Z) grid.line([LEFT - over, y, z], [RIGHT + over, y, z])
 
   const o = BEAM_W / 2
-  const c = COLUMN / 2
-  GRID_X.forEach((x, i) =>
-    GRID_Z.forEach((z, j) => {
-      const coreRow = j === 1 || j === 2
-      const coreCol = i === 1 || i === 2
-      if (i < GRID_X.length - 1 && !(isCoreX(i) && coreRow))
-        for (const s of [-o, o]) beams.line([x + c, y, z + s], [x + BAY - c, y, z + s])
-      if (j < GRID_Z.length - 1 && !(isCoreZ(j) && coreCol))
-        for (const s of [-o, o]) beams.line([x + s, y, z + c], [x + s, y, z + BAY - c])
-    }),
-  )
+  GRID_X.forEach((x, i) => {
+    const next = GRID_X[i + 1]
+    for (const s of [-o, o]) {
+      for (const z of GRID_Z) {
+        if (next !== undefined && !isCoreBay(i))
+          beams.line([x + COLUMN_W / 2, y, z + s], [next - COLUMN_W / 2, y, z + s])
+      }
+      if (isCoreLine(i)) continue
+      for (let j = 0; j < 2; j++)
+        beams.line([x + s, y, GRID_Z[j] + COLUMN / 2], [x + s, y, GRID_Z[j + 1] - COLUMN / 2])
+    }
+  })
 
-  // Two lifts at the back of the core, marked with the usual crosses.
-  for (const [a, b] of [[-7.2, -5.1], [-4.9, -2.8]]) {
-    const [f, g] = [-2.2, -0.45]
-    detail.line([a, y, f], [b, y, g]).line([a, y, g], [b, y, f])
-    detail.line([a, y, f], [b, y, f]).line([a, y, g], [b, y, g])
-    detail.line([a, y, f], [a, y, g]).line([b, y, f], [b, y, g])
+  for (const c of CORES) {
+    const [x0, x1] = [GRID_X[c] + 0.13, GRID_X[c + 1] - 0.13]
+    const mid = (x0 + x1) / 2
+    // Two lifts at the back of the core, marked with the usual crosses.
+    for (const [a, b] of [[x0 + 0.15, mid - 0.1], [mid + 0.1, x1 - 0.15]]) {
+      const [f, g] = [-4.4, -1.6]
+      detail.line([a, y, f], [b, y, g]).line([a, y, g], [b, y, f])
+      detail.line([a, y, f], [b, y, f]).line([a, y, g], [b, y, g])
+      detail.line([a, y, f], [a, y, g]).line([b, y, f], [b, y, g])
+    }
+    // Stair treads at the front, in two flights.
+    for (let k = 0; k <= 9; k++) {
+      const z = 1.4 + k * 0.28
+      detail.line([x0 + 0.1, y, z], [mid - 0.08, y, z])
+      detail.line([mid + 0.08, y, z], [x1 - 0.1, y, z])
+    }
+    detail.line([mid, y, 1.4], [mid, y, 3.92])
   }
-  // Stair treads in front of them.
-  for (let k = 0; k <= 9; k++) {
-    const x = -7 + k * 0.3
-    detail.line([x, y, 0.05], [x, y, 1])
-    detail.line([x, y, 1.1], [x, y, 2.05])
-  }
-  detail.line([-7, y, 1.05], [-4.3, y, 1.05])
   return { beams, grid, detail }
 }
 
@@ -597,20 +657,13 @@ export function createBuilding(): Building {
   const root = new Group()
 
   // Storeys of the same kind share geometry; only their materials are separate, so each can fade alone.
-  const shapes = (wing: boolean) => {
-    const [columns, beams, slab] = [buildColumns(wing), buildBeams(wing), buildSlab(wing)]
-    return {
-      columns: [columns.solid(), columns.edges()] as const,
-      beams: [beams.solid(), beams.edges()] as const,
-      slab: [slab.solid(), slab.edges()] as const,
-    }
-  }
-  const low = shapes(true)
-  const high = shapes(false)
+  const [columnShape, beamShape, slabShape] = [buildColumns(), buildBeams(), buildSlab()].map(
+    (b) => [b.solid(), b.edges()] as const,
+  )
   type WallShape = { side: Side | 'top'; solid: BufferGeometry; edges: BufferGeometry; glass: BufferGeometry; hasGlass: boolean }
   const wallCache = new Map<string, WallShape[]>()
   const wallShapes = (i: number) => {
-    const key = i === 0 ? 'lobby' : i === STOREYS - 1 ? 'roof' : i === WING_STOREYS - 1 ? 'terrace' : i < WING_STOREYS ? 'low' : 'high'
+    const key = i === 0 ? 'stilt' : i === STOREYS - 1 ? 'roof' : 'typical'
     let found = wallCache.get(key)
     if (!found) {
       found = buildWalls(i)
@@ -625,12 +678,11 @@ export function createBuilding(): Building {
   }
 
   const storeys: StoreyParts[] = Array.from({ length: STOREYS }, (_, i) => {
-    const shape = i < WING_STOREYS ? low : high
     const group = new Group()
     const upper = new Group()
-    const columns = new Part(...shape.columns, solidMaterial(FRAME), lineMaterial(0.9))
-    const beams = new Part(...shape.beams, solidMaterial(FRAME), lineMaterial(0.9))
-    const slab = new Part(...shape.slab, solidMaterial(SLAB), lineMaterial(0.9))
+    const columns = new Part(...columnShape, solidMaterial(FRAME), lineMaterial(0.9))
+    const beams = new Part(...beamShape, solidMaterial(FRAME), lineMaterial(0.9))
+    const slab = new Part(...slabShape, solidMaterial(SLAB), lineMaterial(0.9))
     upper.add(beams.group, slab.group)
     group.add(columns.group, upper)
     const walls = wallShapes(i).map((s) => {
@@ -682,14 +734,14 @@ export function createBuilding(): Building {
     mesh.position.set(x, 0.03, z)
     plan.add(mesh)
   }
-  GRID_X.forEach((x, i) => addBubble(String(i + 1), x, BACK - 3.35))
-  GRID_Z.forEach((z, j) => addBubble('ABCD'[j], LEFT - 3.35, z))
+  GRID_X.forEach((x, i) => addBubble(String(i + 1), x, BACK - 2.8))
+  GRID_Z.forEach((z, j) => addBubble('ABC'[j], LEFT - 2.8, z))
   storeys[CUT_STOREY].group.add(plan)
 
   // Ground: only a soft shadow on the page colour, a few trees and thin site lines.
   const ground = new Group()
   const shadowMaterial = new ShadowMaterial({ color: new Color(INK), transparent: true, depthWrite: false })
-  const floor = new Mesh(new PlaneGeometry(220, 220), shadowMaterial)
+  const floor = new Mesh(new PlaneGeometry(320, 320), shadowMaterial)
   floor.rotation.x = -Math.PI / 2
   floor.position.y = -0.02
   floor.receiveShadow = true
@@ -701,16 +753,16 @@ export function createBuilding(): Building {
       .line([x1, 0, z0], [x1, 0, z1])
       .line([x1, 0, z1], [x0, 0, z1])
       .line([x0, 0, z1], [x0, 0, z0])
-  rect(-20, 20, -13, 15)
-  rect(-7.4, -2.6, 8.4, 15)
+  rect(-45, 47, -14, 19)
+  rect(-42, 34, 9, 14)
   const siteMaterial = lineMaterial(0.35)
   ground.add(new LineSegments(site.edges(), siteMaterial))
   const treeMaterial = solidMaterial(0xe3dfd5)
   const crown = new IcosahedronGeometry(1, 2)
   const trunks = new Batch()
   for (const [x, z, s] of [
-    [-17, 11.5, 1.5], [-12.6, 12.4, 1.2], [1.6, 12.2, 1.35], [6.6, 12.6, 1.6], [11.8, 12, 1.25],
-    [17, 7, 1.55], [17.4, 1.5, 1.25], [17, -5, 1.6], [-17.2, -2, 1.4], [-17, -8, 1.6],
+    [-41, 11.5, 1.9], [-34, 12.6, 1.6], [-27, 11.6, 2], [-18, 12.4, 1.7], [-9, 11.8, 2.1], [1, 12.6, 1.7],
+    [10, 11.7, 2], [20, 12.5, 1.6], [28, 11.8, 1.8], [42.5, 5, 1.7], [43, -3, 2], [42, -10, 1.7], [-42.5, -6, 2],
   ]) {
     const mesh = new Mesh(crown, treeMaterial)
     mesh.scale.set(s, s * 1.12, s)
@@ -722,7 +774,7 @@ export function createBuilding(): Building {
   ground.add(new Mesh(trunks.solid(), treeMaterial))
   root.add(ground)
 
-  const SLIDE = 13
+  const SLIDE = 16
   const LIFT = 1.55
 
   const apply = (pose: Pose, intro: number) => {

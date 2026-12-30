@@ -97,6 +97,13 @@ export const heroImages = [
   asset('hero/hero-3.webp'),
 ]
 
+/** The building the 3D hero turns into. The model is measured from this picture, so they change together. */
+export const finale = {
+  name: 'Blue Jewel, Muttukadu',
+  wide: asset('hero/blue-jewel.webp'),
+  tall: asset('hero/blue-jewel-tall.webp'),
+}
+
 /** Featured projects — images in /public/projects/ */
 export const featuredProjects = [
   {

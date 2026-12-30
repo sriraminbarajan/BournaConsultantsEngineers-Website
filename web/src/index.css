@@ -434,8 +434,8 @@ button {
 /* ----- 3D model hero ----- */
 .hero-model {
   position: relative;
-  /* The stage stays put while the page scrolls: 300 for the movement, plus three stops of 70. */
-  height: calc(100lvh + 510svh);
+  /* The stage stays put while the page scrolls: 360 for the movement, plus three stops of 70. */
+  height: calc(100lvh + 570svh);
   background: var(--paper);
 }
 
@@ -449,7 +449,6 @@ button {
 
 .hm-canvas,
 .hm-canvas canvas,
-.hm-photo,
 .hm-photo-shade {
   position: absolute;
   inset: 0;
@@ -459,16 +458,41 @@ button {
   display: block;
 }
 
+/* Sized and placed by HeroModel, so the picture lands exactly on the 3D building. */
 .hm-photo {
+  position: absolute;
   visibility: hidden;
+  transform-origin: 42% 78%;
 }
 
-.hm-photo .hero-slides {
-  transform: scale(var(--zoom, 1));
+.hm-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}
+
+/* The evening rises from the street up to the sky. */
+.hm-scene {
+  opacity: min(1, calc(var(--scene, 0) * 3));
+  -webkit-mask-image: linear-gradient(to top, #000 calc(var(--scene, 0) * 160% - 60%), transparent calc(var(--scene, 0) * 160%));
+  mask-image: linear-gradient(to top, #000 calc(var(--scene, 0) * 160% - 60%), transparent calc(var(--scene, 0) * 160%));
+}
+
+.hm-tower {
+  position: absolute;
+  inset: 0;
+}
+
+.hm-tower img {
+  -webkit-mask: url('/hero/blue-jewel-mask.webp') 0 0 / 100% 100% no-repeat;
+  mask: url('/hero/blue-jewel-mask.webp') 0 0 / 100% 100% no-repeat;
 }
 
 .hm-photo-shade {
-  background: linear-gradient(180deg, transparent 50%, rgba(20, 22, 21, 0.7) 88%);
+  opacity: var(--scene, 0);
+  background: linear-gradient(180deg, transparent 55%, rgba(20, 22, 21, 0.72) 90%);
 }
 
 .hm-screen {
@@ -572,10 +596,18 @@ button {
   opacity: 0;
 }
 
+.hm-place span {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
 /* Upright screens: text at the top, model underneath. */
 @media not all and (min-aspect-ratio: 1/1) {
   .hero-model {
-    height: calc(100lvh + 450svh); /* 240 of movement and three stops */
+    height: calc(100lvh + 498svh); /* 288 of movement and three stops */
   }
 
   .hm-intro,
@@ -600,10 +632,9 @@ button {
     bottom: 3.5rem;
   }
 
-  /* Crops the lettering printed along the bottom of the first photo. */
-  .hm-photo .hero-slide {
-    background-size: auto 116%;
-    background-position: 50% 0;
+  .hm-tower img {
+    -webkit-mask-image: url('/hero/blue-jewel-tall-mask.webp');
+    mask-image: url('/hero/blue-jewel-tall-mask.webp');
   }
 
   .hero-model .hero-brand-wrap {
