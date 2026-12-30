@@ -2,8 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { gsap } from 'gsap'
 import { Flip } from 'gsap/Flip'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { CountUp } from './components/CountUp'
-import { ProjectCard, type ProjectItem } from './components/ProjectCard'
+import type { ProjectItem } from './components/ProjectCard'
+import { ProjectRow } from './components/ProjectRow'
 import { ProjectLightbox } from './components/ProjectLightbox'
 import { Careers } from './components/Careers'
 import { LogoMarquee, type ClientLogo } from './components/LogoMarquee'
@@ -29,6 +29,9 @@ import './index.css'
 
 type ClientTab = 'Architects' | 'Builders'
 
+/** Names listed before "Show all" is pressed. */
+const CLIENTS_SHOWN = 12
+
 gsap.registerPlugin(Flip, ScrollTrigger)
 
 /** One small model per service, in the order the services are listed. */
@@ -49,10 +52,42 @@ function canShowModel() {
   }
 }
 
+/** Scrolls to the section named in the address, unless the visitor has already started moving. */
+function scrollToHash() {
+  const id = window.location.hash.slice(1)
+  if (!id) return
+  const signals = ['wheel', 'touchstart', 'keydown', 'mousedown'] as const
+  let done = false
+  const stop = () => {
+    done = true
+    signals.forEach((s) => window.removeEventListener(s, stop))
+    window.removeEventListener('load', go)
+  }
+  // Fonts and images can move the section as they arrive, so this runs again when they have.
+  const go = () => {
+    if (!done) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
+  }
+  signals.forEach((s) => window.addEventListener(s, stop, { passive: true }))
+  window.addEventListener('load', go)
+  const frame = requestAnimationFrame(go)
+  document.fonts?.ready.then(go)
+  const timer = window.setTimeout(() => {
+    go()
+    stop()
+  }, 1200)
+  return () => {
+    cancelAnimationFrame(frame)
+    window.clearTimeout(timer)
+    stop()
+  }
+}
+
 function App() {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [clientTab, setClientTab] = useState<ClientTab>('Architects')
+  const [allClients, setAllClients] = useState(false)
+  const [logosPaused, setLogosPaused] = useState(false)
   const [workFilter, setWorkFilter] = useState<(typeof workFilters)[number]>('All')
   const [lightbox, setLightbox] = useState<ProjectItem | null>(null)
   const [lightboxOrigin, setLightboxOrigin] = useState<DOMRect | null>(null)
@@ -70,6 +105,9 @@ function App() {
   useEffect(() => {
     ScrollTrigger.refresh()
   }, [hero])
+
+  // A link like /#contact arrives before the section exists, so go to it once the page is built.
+  useEffect(() => scrollToHash(), [hero])
 
   useEffect(() => {
     // Scroll progress writes straight to the DOM. Keeping it out of React state avoids
@@ -127,12 +165,33 @@ function App() {
     })
   }, [workFilter])
 
+  // An open photo is a step in the browser's history, so Back closes it.
   const openLightbox = (project: ProjectItem, origin: DOMRect) => {
+    window.history.pushState({ photo: project.id }, '')
     setLightboxOrigin(origin)
     setLightbox(project)
   }
 
-  const closeLightbox = () => setLightbox(null)
+  const closing = useRef(false)
+  const closeLightbox = useCallback(() => {
+    if (closing.current) return
+    if (window.history.state?.photo) {
+      closing.current = true
+      window.history.back()
+    } else {
+      setLightbox(null)
+    }
+  }, [])
+
+  useEffect(() => {
+    const onPop = (e: PopStateEvent) => {
+      closing.current = false
+      setLightboxOrigin(null)
+      setLightbox(featuredProjects.find((p) => p.id === e.state?.photo) ?? null)
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
 
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(firm.mapsQuery)}`
   const whatsappUrl = firm.whatsapp
@@ -143,6 +202,7 @@ function App() {
     workFilter === 'All'
       ? featuredProjects
       : featuredProjects.filter((p) => p.type === workFilter)
+  const clientNames = clientTab === 'Architects' ? architectClients : builderClients
 
   const onCareers = window.location.pathname.replace(/\/$/, '') === '/careers'
   const sectionHref = (href: string) =>
@@ -225,18 +285,14 @@ function App() {
           <div className="wrap stats-grid">
             <div className="stat">
               <strong>
-                <CountUp value={firm.years} suffix="+" />
+                {firm.years}+
                 <span className="stat-dim" aria-hidden="true" />
               </strong>
               <span className="stat-label">Years in practice</span>
             </div>
             <div className="stat">
               <strong>
-                <CountUp
-                  value={firm.projects}
-                  suffix="+"
-                  format={(n) => Math.round(n).toLocaleString('en-IN')}
-                />
+                {firm.projects.toLocaleString('en-IN')}+
                 <span className="stat-dim" aria-hidden="true" />
               </strong>
               <span className="stat-label">Projects completed</span>
@@ -247,7 +303,7 @@ function App() {
                 Chennai
                 <span className="stat-dim" aria-hidden="true" />
               </strong>
-              <span className="stat-label">Based in Chennai, work across India</span>
+              <span className="stat-label">Projects across Tamil Nadu and beyond</span>
             </div>
           </div>
         </section>
@@ -291,7 +347,7 @@ function App() {
           <div className="wrap">
             <h2 className="section-title">Nearly four decades of continuous work.</h2>
             <p className="section-lead">
-              Longevity is the trust argument in structural engineering. This is how Bourna got here.
+              The same engineer has led the practice since 1988.
             </p>
             <ol className="timeline">
               {timeline.map((item) => (
@@ -332,11 +388,10 @@ function App() {
           <div className="wrap">
             <div className="work-head">
               <div>
-                <h2 className="section-title">Projects across typologies and scales.</h2>
+                <h2 className="section-title">Cinemas, colleges, homes and offices.</h2>
               </div>
               <p className="work-note">
-                Cinema, residential, IT, and institutional commissions. Open any project for a
-                larger view.
+                Open any project for a larger view.
               </p>
             </div>
 
@@ -354,15 +409,7 @@ function App() {
               ))}
             </div>
 
-            <div className="work-grid">
-              {filteredProjects.map((project) => (
-                <ProjectCard
-                  key={project.id}
-                  project={project}
-                  onOpen={openLightbox}
-                />
-              ))}
-            </div>
+            <ProjectRow projects={filteredProjects} filter={workFilter} onOpen={openLightbox} />
           </div>
         </section>
 
@@ -374,41 +421,55 @@ function App() {
             </p>
           </div>
 
-          <div className="marquees">
+          <div className={logosPaused ? 'marquees is-paused' : 'marquees'}>
             <LogoMarquee label="Architects" logos={architectLogos} direction="left" />
             <LogoMarquee label="Builders & promoters" logos={builderLogos} direction="right" />
           </div>
 
           <div className="wrap">
-            <div
-              className="work-filters"
-              style={{ marginTop: '2.5rem' }}
-              role="tablist"
-              aria-label="Client type"
+            <button
+              type="button"
+              className="text-btn marquee-pause"
+              onClick={() => setLogosPaused((v) => !v)}
             >
+              {logosPaused ? 'Play logos' : 'Pause logos'}
+            </button>
+          </div>
+
+          <div className="wrap">
+            <div className="work-filters client-filters" role="group" aria-label="Client type">
               {(['Architects', 'Builders'] as const).map((tab) => (
                 <button
                   key={tab}
                   type="button"
-                  role="tab"
-                  aria-selected={clientTab === tab}
                   className={['filter-chip', clientTab === tab ? 'is-active' : ''].join(' ')}
-                  onClick={() => setClientTab(tab)}
+                  aria-pressed={clientTab === tab}
+                  onClick={() => {
+                    setClientTab(tab)
+                    setAllClients(false)
+                  }}
                 >
                   {tab === 'Builders' ? 'Builders & promoters' : tab}
                 </button>
               ))}
             </div>
 
-            <div className="clients-block" role="tabpanel">
-              <ul className="client-cloud">
-                {(clientTab === 'Architects' ? architectClients : builderClients).map(
-                  (name) => (
-                    <li key={name}>{name}</li>
-                  ),
-                )}
-              </ul>
-            </div>
+            <ul className="client-cloud" id="client-names">
+              {(allClients ? clientNames : clientNames.slice(0, CLIENTS_SHOWN)).map((name) => (
+                <li key={name}>{name}</li>
+              ))}
+            </ul>
+            <button
+              type="button"
+              className="btn btn-outline client-more"
+              aria-expanded={allClients}
+              aria-controls="client-names"
+              onClick={() => setAllClients((v) => !v)}
+            >
+              {allClients
+                ? 'Show fewer'
+                : `Show all ${clientNames.length} ${clientTab === 'Builders' ? 'builders' : 'architects'}`}
+            </button>
           </div>
         </section>
 

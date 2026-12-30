@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { asset } from '../lib/asset'
 
 export type ClientLogo = {
@@ -17,6 +17,19 @@ type Props = {
 export function LogoMarquee({ label, logos, direction }: Props) {
   const style = { '--marquee-duration': `${logos.length * 3.2}s` } as CSSProperties
 
+  // Logos load together as the strip approaches. Lazy loading alone can miss ones that slide in.
+  const row = useRef<HTMLDivElement>(null)
+  const [near, setNear] = useState(() => !('IntersectionObserver' in window))
+  useEffect(() => {
+    const el = row.current
+    if (!el || near) return
+    const observer = new IntersectionObserver(([entry]) => entry.isIntersecting && setNear(true), {
+      rootMargin: '100% 0px',
+    })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [near])
+
   const renderTrack = (copy: boolean) => (
     <ul className="marquee-track" aria-hidden={copy || undefined}>
       {logos.map((logo) => (
@@ -25,7 +38,7 @@ export function LogoMarquee({ label, logos, direction }: Props) {
             src={asset(logo.file)}
             alt={copy ? '' : logo.name}
             title={logo.name}
-            loading="lazy"
+            loading={near ? 'eager' : 'lazy'}
             decoding="async"
           />
         </li>
@@ -34,7 +47,7 @@ export function LogoMarquee({ label, logos, direction }: Props) {
   )
 
   return (
-    <div className="marquee-row">
+    <div ref={row} className="marquee-row">
       <p className="marquee-label">{label}</p>
       <div
         className={`marquee marquee-${direction}`}

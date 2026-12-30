@@ -1,8 +1,8 @@
 import { Component, type ReactNode } from 'react'
 
-/** Reports an error in its children (including a failed code download) and renders nothing in their place. */
+/** Catches an error in its children (including a failed code download) and shows `fallback` instead. */
 export class ErrorBoundary extends Component<
-  { children: ReactNode; onError: () => void },
+  { children: ReactNode; onError?: () => void; fallback?: ReactNode },
   { failed: boolean }
 > {
   state = { failed: false }
@@ -12,10 +12,10 @@ export class ErrorBoundary extends Component<
   }
 
   componentDidCatch() {
-    this.props.onError()
+    this.props.onError?.()
   }
 
   render() {
-    return this.state.failed ? null : this.props.children
+    return this.state.failed ? (this.props.fallback ?? null) : this.props.children
   }
 }

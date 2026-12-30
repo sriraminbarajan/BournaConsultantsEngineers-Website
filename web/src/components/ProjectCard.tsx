@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { photo } from '../lib/photo'
 
 export type ProjectItem = {
   id: string
@@ -7,6 +8,8 @@ export type ProjectItem = {
   type: string
   detail: string
   images: string[]
+  /** Which part of the photo to keep when the card crops it. */
+  focus?: string
 }
 
 type Props = {
@@ -36,8 +39,11 @@ export function ProjectCard({ project, onOpen }: Props) {
         >
           <img
             key={current}
+            srcSet={photo(current).srcSet}
+            sizes="(max-width: 560px) 75vw, (max-width: 900px) 46vw, 360px"
             src={current}
             alt=""
+            style={{ objectPosition: project.focus }}
             loading="lazy"
             decoding="async"
           />
@@ -74,7 +80,10 @@ export function ProjectCard({ project, onOpen }: Props) {
               ))}
             </div>
             <span className="project-count">
-              {index + 1}/{images.length}
+              <span className="project-count-position">
+                {index + 1}/{images.length}
+              </span>
+              <span className="project-count-total">{images.length} photos</span>
             </span>
           </>
         )}
@@ -86,7 +95,7 @@ export function ProjectCard({ project, onOpen }: Props) {
           </button>
         </h3>
         <p>
-          {project.type}, {project.location}
+          {[project.type, project.location].filter(Boolean).join(', ')}
         </p>
         {project.detail && <p>{project.detail}</p>}
       </div>

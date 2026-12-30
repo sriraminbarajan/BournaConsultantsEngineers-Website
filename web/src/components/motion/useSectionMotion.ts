@@ -59,6 +59,8 @@ export function useSectionMotion() {
         }
 
         // An observer, not a scroll position, so filtering can move cards without hiding any.
+        // Without the observer the photos are never hidden, so they can't get stuck closed.
+        if (!('IntersectionObserver' in window)) return
         const cards = document.querySelectorAll<HTMLElement>('.work-grid .project')
         photos = new IntersectionObserver(
           (entries) =>

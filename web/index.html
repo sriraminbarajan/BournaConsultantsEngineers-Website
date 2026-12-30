@@ -7,7 +7,7 @@
     <title>Bourna Consultants Engineers | Structural Consultancy, Chennai</title>
     <meta
       name="description"
-      content="Bourna Consultants Engineers — independent structural consultancy in West Mambalam, Chennai. Led by S.P.S. Inbarajan since 1988. 38+ years, 13,000+ projects, every drawing personally certified."
+      content="Bourna Consultants Engineers — independent structural consultancy in West Mambalam, Chennai. Led by S.P.S. Inbarajan since 1988. 13,000+ projects, every drawing personally certified."
     />
     <link rel="canonical" href="https://www.bournace.com/" />
 
@@ -80,9 +80,55 @@
         "priceRange": "$$"
       }
     </script>
+
+    <!-- The contact details below stay hidden unless the site fails to appear. -->
+    <style>
+      .basic {
+        visibility: hidden;
+        animation: basic-show 0s 4s forwards;
+        max-width: 32rem;
+        margin: 0 auto;
+        padding: 3rem 1.25rem;
+        font: 1.05rem/1.7 'Helvetica Neue', Arial, sans-serif;
+        color: #2a2e2b;
+      }
+      .basic h1 {
+        font: 400 2rem/1.15 Georgia, serif;
+      }
+      .basic a {
+        color: #1a3f32;
+      }
+      @keyframes basic-show {
+        to {
+          visibility: visible;
+        }
+      }
+    </style>
+    <noscript>
+      <style>
+        .basic {
+          visibility: visible;
+          animation: none;
+        }
+      </style>
+    </noscript>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="basic">
+        <h1>Bourna Consultants Engineers</h1>
+        <p>
+          Independent structural design since 1988, led and certified by S.P.S. Inbarajan, Chief
+          Consultant.
+        </p>
+        <p>
+          Phone: <a href="tel:+917538850031">+91 7538850031</a> or
+          <a href="tel:+914424854603">044 2485 4603</a><br />
+          Email: <a href="mailto:bournace@gmail.com">bournace@gmail.com</a>
+        </p>
+        <p>50, Kirupasankari St, West Mambalam, Chennai 600 033</p>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

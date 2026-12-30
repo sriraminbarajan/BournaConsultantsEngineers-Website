@@ -1,5 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { gsap } from 'gsap'
+import { photo } from '../lib/photo'
 import type { ProjectItem } from './ProjectCard'
 
 type Props = {
@@ -13,6 +14,11 @@ export function ProjectLightbox({ project, onClose, origin }: Props) {
   const [index, setIndex] = useState(0)
   const images = project.images
   const rootRef = useRef<HTMLDivElement>(null)
+  const swipeFrom = useRef<{ x: number; y: number } | null>(null)
+  // One shape for the whole gallery, taken from its tallest photo, so nothing jumps between photos.
+  const ratio = Math.min(...images.map((src) => photo(src).ratio))
+
+  const step = (dir: -1 | 1) => setIndex((i) => (i + dir + images.length) % images.length)
   const panelRef = useRef<HTMLDivElement>(null)
 
   useLayoutEffect(() => {
@@ -94,7 +100,22 @@ export function ProjectLightbox({ project, onClose, origin }: Props) {
         <button type="button" className="lightbox-close" onClick={onClose} aria-label="Close">
           ×
         </button>
-        <div className="lightbox-media">
+        <div
+          className="lightbox-media"
+          style={{ '--ratio': ratio } as CSSProperties}
+          onTouchStart={(e) => {
+            const t = e.touches[0]
+            swipeFrom.current = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null
+          }}
+          onTouchEnd={(e) => {
+            const from = swipeFrom.current
+            swipeFrom.current = null
+            if (!from || images.length < 2) return
+            const dx = e.changedTouches[0].clientX - from.x
+            const dy = e.changedTouches[0].clientY - from.y
+            if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1)
+          }}
+        >
           <img src={images[index]} alt={`${project.name} — photo ${index + 1}`} />
           {images.length > 1 && (
             <>
@@ -102,7 +123,7 @@ export function ProjectLightbox({ project, onClose, origin }: Props) {
                 type="button"
                 className="project-nav project-nav-prev"
                 aria-label="Previous photo"
-                onClick={() => setIndex((i) => (i - 1 + images.length) % images.length)}
+                onClick={() => step(-1)}
               >
                 ‹
               </button>
@@ -110,7 +131,7 @@ export function ProjectLightbox({ project, onClose, origin }: Props) {
                 type="button"
                 className="project-nav project-nav-next"
                 aria-label="Next photo"
-                onClick={() => setIndex((i) => (i + 1) % images.length)}
+                onClick={() => step(1)}
               >
                 ›
               </button>
@@ -120,7 +141,7 @@ export function ProjectLightbox({ project, onClose, origin }: Props) {
         <div className="lightbox-meta">
           <h3>{project.name}</h3>
           <p>
-            {project.type}, {project.location}
+            {[project.type, project.location].filter(Boolean).join(', ')}
           </p>
           {project.detail && <p>{project.detail}</p>}
           {images.length > 1 && (

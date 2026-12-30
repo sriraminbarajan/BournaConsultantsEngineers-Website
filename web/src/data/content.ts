@@ -6,7 +6,8 @@ export const firm = {
   tagline: 'Independent structural design, personally certified.',
   support:
     'Chennai-based structural consultancy since 1988 — apartments, campuses, hotels, industry, and civic works across Tamil Nadu and beyond.',
-  years: 38,
+  /** Counted from 1988, so it stays right every New Year. */
+  years: new Date().getFullYear() - 1988,
   projects: 13000,
   projectsNote: 'Every drawing certified by the Chief Consultant',
   founded: 1992,
@@ -33,7 +34,7 @@ export const principal = {
   photo: asset('profile-2026.jpg'),
   signatureLine: 'Every structural drawing carries his signature.',
   bio: [
-    'Practicing independently as a structural consultant since 1988 for architects, flat promoters, and builders. Bourna Consultants Engineers was established in 1992.',
+    'Practising independently as a structural consultant since 1988 for architects, flat promoters, and builders. Bourna Consultants Engineers was established in 1992.',
     'Earlier roles include design engineering at ES Consultancy Services, Madurai, and at Mody & Sarkar, Chennai. All structural design for Bourna projects is led by the Chief Consultant, supported by a CAD drafting team.',
   ],
   specialties: [
@@ -61,7 +62,7 @@ export const timeline = [
   },
   {
     year: '1990s–2000s',
-    title: 'Scale across typologies',
+    title: 'Larger and more varied projects',
     text: 'Cinema, colleges, commercial, and large residential commissions across Tamil Nadu.',
   },
   {
@@ -150,6 +151,7 @@ export const featuredProjects = [
     type: 'Residential',
     detail: 'Green Valleys Shelters · Stilt + 14',
     images: [asset('projects/green-rajaguru.webp')],
+    focus: '50% 8%',
   },
   {
     id: 'ags-cinema',
@@ -158,6 +160,7 @@ export const featuredProjects = [
     type: 'Cinema',
     detail: 'Four screens · Ten levels',
     images: [asset('projects/ags-cinema.webp')],
+    focus: '50% 8%',
   },
   {
     id: 'blue-jewel',
@@ -186,9 +189,9 @@ export const featuredProjects = [
   {
     id: 'passergad-bungalows',
     name: 'Bungalows and Beach House',
-    location: 'Passargad Architecture',
+    location: '',
     type: 'Residential',
-    detail: 'Private bungalows and beach house',
+    detail: 'Architect: Passargad Architecture',
     images: [
       asset('projects/passergad-1.webp'),
       asset('projects/passergad-2.webp'),

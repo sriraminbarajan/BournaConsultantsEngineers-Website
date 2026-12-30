@@ -1223,9 +1223,92 @@ button {
   }
 }
 
+.work-pager,
+.project-count-total {
+  display: none;
+}
+
+/* Phones: one row to swipe instead of a long stack. */
 @media (max-width: 560px) {
+  .work-head {
+    margin-bottom: 1.5rem;
+  }
+
+  .work .work-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 -1.25rem 1.25rem;
+    padding: 0.25rem 1.25rem;
+    scrollbar-width: none;
+  }
+
+  .work .filter-chip {
+    flex: none;
+  }
+
   .work-grid {
-    grid-template-columns: 1fr;
+    display: flex;
+    gap: 0.75rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    margin-inline: -1.25rem;
+    padding-inline: 1.25rem;
+    scroll-padding-inline: 1.25rem;
+    scrollbar-width: none;
+  }
+
+  .work-grid .project {
+    flex: 0 0 88%;
+    scroll-snap-align: start;
+  }
+
+  /* A card swiped into view is never still closed. */
+  .work-grid .project.is-closed .project-visual {
+    clip-path: inset(0);
+  }
+
+  /* Swiping moves between projects; a project's own photos are in the larger view. */
+  .project-nav,
+  .project-dots,
+  .project-count-position {
+    display: none;
+  }
+
+  .project-count-total {
+    display: inline;
+  }
+
+  .project-count {
+    pointer-events: none;
+  }
+
+  .work-pager {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .work-pager p {
+    margin: 0 auto 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .work-pager button {
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--edge);
+    color: var(--charcoal);
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+
+  .work-pager button:disabled {
+    opacity: 0.35;
+    cursor: default;
   }
 }
 
@@ -1359,6 +1442,50 @@ button {
   font-size: 0.95rem;
   color: var(--charcoal);
   border-bottom: 1px solid var(--line);
+}
+
+.client-filters {
+  margin-top: 2.5rem;
+}
+
+.client-more {
+  margin-top: 1.5rem;
+}
+
+.text-btn {
+  min-height: 2.75rem;
+  padding: 0;
+  color: var(--green);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.marquee-pause {
+  margin-top: 0.75rem;
+}
+
+.marquees.is-paused .marquee-inner {
+  animation-play-state: paused;
+}
+
+@media (max-width: 640px) {
+  .client-cloud {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 1rem;
+  }
+
+  .client-cloud li {
+    font-size: 0.85rem;
+    line-height: 1.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-pause {
+    display: none;
+  }
 }
 
 /* ----- Contact: laid out like the title block of a drawing ----- */
@@ -1639,6 +1766,8 @@ button {
   position: relative;
   aspect-ratio: 16 / 10;
   background: var(--charcoal);
+  /* Sideways swipes change the photo; pinching still zooms. */
+  touch-action: pan-y pinch-zoom;
 }
 
 .lightbox-media img {
@@ -1649,6 +1778,52 @@ button {
 
 .lightbox-meta {
   padding: 1.25rem 1.5rem 1.5rem;
+}
+
+/* Phones held sideways: the photo and its caption both fit on screen. */
+@media (max-height: 540px) and (min-width: 561px) {
+  .lightbox {
+    padding: 0.5rem;
+  }
+
+  .lightbox-media {
+    aspect-ratio: auto;
+    height: calc(100svh - 9.5rem);
+  }
+
+  .lightbox-meta {
+    padding: 0.6rem 1.25rem 0.75rem;
+  }
+
+  .lightbox-meta h3 {
+    font-size: 1.2rem;
+  }
+
+  .lightbox-count {
+    display: none;
+  }
+}
+
+/* Phones: the photo takes the full width, and tall ones up to 70% of the screen. */
+@media (max-width: 560px) {
+  .lightbox {
+    padding: 0.5rem;
+  }
+
+  .lightbox-media {
+    aspect-ratio: auto;
+    height: min(70svh, calc((100vw - 1rem) / var(--ratio, 1.6)));
+  }
+
+  /* Sits above the photo, clear of the building. */
+  .lightbox-close {
+    top: -3rem;
+    right: 0;
+  }
+
+  .lightbox-meta {
+    padding: 1rem 1.25rem 1.25rem;
+  }
 }
 
 .lightbox-meta h3 {
@@ -1740,3 +1915,51 @@ button {
   }
 }
 
+/* ----- Printing: nothing waits for scrolling or animation ----- */
+@media print {
+  .site-header,
+  .scroll-progress,
+  .marquees,
+  .marquee-pause,
+  .work-pager {
+    display: none;
+  }
+
+  .project.is-closed .project-visual {
+    clip-path: none;
+  }
+
+  .stat-dim {
+    transform: none !important;
+  }
+
+  .hero-model {
+    height: auto;
+  }
+
+  .hm-stage {
+    position: static;
+    height: auto;
+  }
+
+  .hm-canvas,
+  .hm-photo,
+  .hm-cue,
+  .hm-steps,
+  .hm-place {
+    display: none;
+  }
+
+  .hm-screen,
+  .hm-intro {
+    position: static;
+    height: auto;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .hero-model h1 {
+    opacity: 1;
+    animation: none;
+  }
+}
