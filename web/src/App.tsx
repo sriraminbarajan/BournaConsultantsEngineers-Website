@@ -7,7 +7,7 @@ import { ProjectLightbox } from './components/ProjectLightbox'
 import { Careers } from './components/Careers'
 import { LogoMarquee, type ClientLogo } from './components/LogoMarquee'
 import { Wordmark } from './components/Wordmark'
-import { DrawingHero } from './components/drawing/DrawingHero'
+import { HeroTrace } from './components/HeroTrace'
 import { ServiceDiagram, type DiagramKind } from './components/ServiceDiagram'
 import { useSectionMotion } from './components/motion/useSectionMotion'
 import clientLogos from './data/clientLogos.json'
@@ -16,6 +16,7 @@ import {
   builderClients,
   featuredProjects,
   firm,
+  heroImages,
   nav,
   principal,
   services,
@@ -44,9 +45,15 @@ function App() {
   const [lightboxOrigin, setLightboxOrigin] = useState<DOMRect | null>(null)
   const flipState = useRef<ReturnType<typeof Flip.getState> | null>(null)
   const progressRef = useRef<HTMLDivElement>(null)
+  const headerRef = useRef<HTMLElement>(null)
+  const [heroIndex, setHeroIndex] = useState(0)
+  // The structural trace plays once per page load; the slideshow waits for it.
+  const [traceDone, setTraceDone] = useState(
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
+  const slidAlready = useRef(false)
 
   useSectionMotion()
-  const headerRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     // Scroll progress writes straight to the DOM. Keeping it out of React state avoids
@@ -83,6 +90,20 @@ function App() {
       window.removeEventListener('keydown', onKey)
     }
   }, [menuOpen])
+
+  useEffect(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduce || !traceDone || heroImages.length < 2) return
+    // The first photo has already been on screen during the trace, so it moves on sooner.
+    const id = window.setTimeout(
+      () => {
+        slidAlready.current = true
+        setHeroIndex((i) => (i + 1) % heroImages.length)
+      },
+      slidAlready.current ? 5500 : 2500,
+    )
+    return () => window.clearTimeout(id)
+  }, [heroIndex, traceDone])
 
   // Filtering: on desktop the remaining cards glide to their new places (Flip).
   // Phones and reduced motion change the filter instantly.
@@ -191,7 +212,38 @@ function App() {
           <Careers />
         ) : (
           <>
-        <DrawingHero scrolled={scrolled} />
+        <section className="hero" aria-label="Introduction">
+          <div className="hero-slides" aria-hidden="true">
+            {heroImages.map((src, i) => (
+              <div
+                key={src}
+                className={['hero-slide', i === heroIndex ? 'is-active' : ''].join(' ')}
+                style={{ backgroundImage: `url(${src})` }}
+              />
+            ))}
+          </div>
+          <div className="hero-bg" aria-hidden="true" />
+          <div className="hero-beam" aria-hidden="true" />
+          {!traceDone && <HeroTrace photo={heroImages[0]} onDone={() => setTraceDone(true)} />}
+          <div className="hero-content">
+            <div
+              className={['hero-brand-wrap', scrolled ? 'is-exiting' : ''].join(' ')}
+              aria-hidden={scrolled}
+            >
+              <Wordmark variant="light" className="hero-brand" />
+            </div>
+            <h1>{firm.tagline}</h1>
+            <p className="hero-support">{firm.support}</p>
+            <div className="hero-actions">
+              <a className="btn btn-primary" href="#work">
+                View work
+              </a>
+              <a className="btn btn-ghost" href="#contact">
+                Contact
+              </a>
+            </div>
+          </div>
+        </section>
 
         <section className="stats" aria-label="Practice highlights">
           <div className="wrap stats-grid">

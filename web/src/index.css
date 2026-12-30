@@ -330,47 +330,134 @@ button {
   }
 }
 
-/* ----- Hero: living structural drawing ----- */
+/* ----- Hero ----- */
 .hero {
   position: relative;
+  min-height: 100svh;
+  display: grid;
+  align-items: end;
   color: var(--white);
+  overflow: hidden;
   background: var(--green-deep);
-  overflow: clip;
 }
 
-.hero::before {
-  content: '';
+.hero-slides {
   position: absolute;
   inset: 0;
-  background-image:
-    linear-gradient(rgba(197, 214, 205, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(197, 214, 205, 0.05) 1px, transparent 1px);
-  background-size: 56px 56px;
+}
+
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 1.4s ease, transform 8s ease;
+}
+
+.hero-slide.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(115deg, rgba(15, 42, 34, 0.88) 18%, rgba(26, 63, 50, 0.5) 48%, rgba(15, 42, 34, 0.42) 100%),
+    linear-gradient(180deg, transparent 35%, rgba(10, 24, 20, 0.88) 100%);
   pointer-events: none;
 }
 
-.hero-track {
-  position: relative;
-  height: 160vh;
-}
-
-.hero-stage {
-  position: sticky;
+.hero-beam {
+  position: absolute;
+  width: 38%;
+  height: 100%;
   top: 0;
-  height: 100svh;
-  min-height: 34rem;
-  width: min(100% - 2.5rem, var(--max));
-  margin-inline: auto;
-  display: grid;
-  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
-  align-items: center;
-  gap: clamp(1.5rem, 4vw, 3.5rem);
-  padding: calc(var(--header-h) + 1rem) 0 1.5rem;
+  right: 0;
+  background: linear-gradient(105deg, transparent 20%, rgba(247, 246, 243, 0.06) 55%, transparent 80%);
+  pointer-events: none;
 }
 
-.hero-copy {
+/* Structural lines that draw over the first photo once, then fade away. */
+.hero-trace {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  animation: traceFade 0.9s ease 3.7s forwards;
+}
+
+.hero-trace svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+}
+
+/* Lines fade out behind the headline so the text stays easy to read. */
+.hero-trace .trace-lines {
+  mask-image: radial-gradient(ellipse 34% 38% at 26% 50%, rgba(0, 0, 0, 0.06) 70%, #000 112%);
+}
+
+.hero-trace .trace-arch {
+  mask-image: radial-gradient(ellipse 34% 38% at 22% 50%, rgba(0, 0, 0, 0.45) 65%, #000 100%);
+}
+
+/* Upright screens: the headline fills the lower part, anchored to the bottom. */
+@media (orientation: portrait) {
+  .hero-trace .trace-lines {
+    mask-image: linear-gradient(0deg, rgba(0, 0, 0, 0.08) 32rem, #000 38rem);
+  }
+
+  .hero-trace .trace-arch {
+    mask-image: linear-gradient(0deg, rgba(0, 0, 0, 0.5) 30rem, #000 36rem);
+  }
+}
+
+.hero-trace path {
+  stroke: rgba(255, 255, 255, 0.92);
+  stroke-width: 2.2;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  animation-name: traceDraw;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.25, 1);
+  animation-fill-mode: forwards;
+}
+
+.hero-trace .trace-arch path {
+  stroke: #f2bd4b;
+  stroke-width: 3.6;
+}
+
+@keyframes traceDraw {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+  4% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes traceFade {
+  to {
+    opacity: 0;
+  }
+}
+
+.hero-content {
   position: relative;
   z-index: 1;
+  padding: calc(var(--header-h) + 3rem) 0 4.5rem;
+  width: min(100% - 2.5rem, var(--max));
+  margin-inline: auto;
 }
 
 .hero-brand-wrap {
@@ -386,262 +473,48 @@ button {
 
 .hero-brand {
   display: block;
-  height: clamp(3.4rem, 6vw, 4.5rem);
+  height: clamp(3.4rem, 7vw, 4.75rem);
   width: auto;
+  opacity: 0;
+  animation: riseIn 0.9s ease 0.15s forwards;
 }
 
 .hero h1 {
   font-family: var(--font-serif);
   font-weight: 400;
-  font-size: clamp(2.4rem, 4.4vw, 3.9rem);
+  font-size: clamp(2.6rem, 6.5vw, 4.75rem);
   line-height: 1.05;
   margin: 0 0 1.1rem;
   max-width: 14ch;
+  opacity: 0;
+  animation: riseIn 0.9s ease 0.3s forwards;
 }
 
 .hero-support {
   margin: 0 0 2rem;
   max-width: 36ch;
-  font-size: clamp(1rem, 1.8vw, 1.15rem);
+  font-size: clamp(1rem, 2vw, 1.15rem);
   color: rgba(250, 251, 250, 0.82);
+  opacity: 0;
+  animation: riseIn 0.9s ease 0.45s forwards;
 }
 
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.85rem;
-}
-
-.hero-cue {
-  margin: 2.5rem 0 0;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(247, 246, 243, 0.6);
-}
-
-.hero-cue::before {
-  content: '';
-  width: 2.5rem;
-  height: 1px;
-  background: currentColor;
-}
-
-.sd-figure {
-  /* Width of the sheet: as large as fits the screen height with the title block below. */
-  --sd-w: min(100%, (100svh - var(--header-h) - 15.5rem) * var(--sd-ratio));
-  position: relative;
-  margin: 0;
-  min-width: 0;
-}
-
-.sd-frame {
-  position: relative;
-  width: var(--sd-w);
-  margin-inline: auto;
-}
-
-.sd-photo {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: auto;
-  filter: brightness(0.82) saturate(0.9);
-}
-
-.sd-lines {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
-/* Centre lines: dash-dot, as on a CAD sheet. Opacity is driven by the timeline. */
-.sd-center {
-  fill: none;
-  stroke: rgba(197, 214, 205, 0.4);
-  stroke-width: 1;
-  stroke-dasharray: 18 4 3 4;
-}
-
-/* Solid object lines. */
-.sd-member {
-  fill: none;
-  stroke: var(--white);
-  stroke-width: 2;
-  stroke-linecap: square;
-  stroke-linejoin: miter;
-}
-
-/* Hidden lines: dashed, thinner, as on a CAD sheet. */
-.sd-hidden {
-  fill: none;
-  stroke: rgba(247, 246, 243, 0.8);
-  stroke-width: 1.2;
-  stroke-dasharray: 6 4;
-}
-
-/* Load path: the one accent colour in the drawing. */
-.sd-accent {
-  fill: none;
-  stroke: #d9b77c;
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-
-.sd-hatch-line {
-  stroke: rgba(197, 214, 205, 0.55);
-  stroke-width: 1;
-}
-
-.sd-soil-dot {
-  fill: rgba(197, 214, 205, 0.5);
-}
-
-.sd-slab {
-  fill: rgba(247, 246, 243, 0.7);
-}
-
-.sd-rebar {
-  fill: var(--white);
-}
-
-.sd-datum {
-  fill: none;
-  stroke: rgba(197, 214, 205, 0.8);
-  stroke-width: 1.2;
-}
-
-/* Plotter head: a small cross-hair that follows the line being drawn. */
-.sd-head {
   opacity: 0;
-  pointer-events: none;
+  animation: riseIn 0.9s ease 0.6s forwards;
 }
 
-.sd-head circle,
-.sd-head path {
-  fill: none;
-  stroke: #d9b77c;
-  stroke-width: 1.4;
-}
-
-.sd-bubble {
-  fill: var(--green-deep);
-  stroke: rgba(197, 214, 205, 0.7);
-  stroke-width: 1.5;
-}
-
-.sd-bubble-text {
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 600;
-  fill: rgba(197, 214, 205, 0.95);
-}
-
-.sd-level {
-  font-family: var(--font-display);
-  font-size: 18px;
-  fill: rgba(197, 214, 205, 0.75);
-}
-
-.sd-caption {
-  width: var(--sd-w);
-  margin: 1.1rem auto 0;
-  font-size: 0.875rem;
-  color: rgba(247, 246, 243, 0.72);
-}
-
-/* Title block: a bordered CAD-style table. */
-.sd-titleblock {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  margin: 0;
-  border: 1px solid rgba(197, 214, 205, 0.35);
-}
-
-.sd-titleblock > div {
-  padding: 0.55rem 0.75rem 0.6rem;
-  border-bottom: 1px solid rgba(197, 214, 205, 0.2);
-}
-
-.sd-titleblock > div:nth-child(odd) {
-  border-right: 1px solid rgba(197, 214, 205, 0.2);
-}
-
-.sd-titleblock > div:nth-last-child(-n + 2) {
-  border-bottom: 0;
-}
-
-.sd-titleblock dt {
-  font-size: 0.68rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(197, 214, 205, 0.75);
-}
-
-.sd-titleblock dd {
-  margin: 0.15rem 0 0;
-  font-size: 0.9rem;
-  color: var(--white);
-}
-
-.sd-titleblock > div:last-child dd {
-  font-size: 0.8rem;
-  color: rgba(247, 246, 243, 0.6);
-}
-
-/* Below 1024px the hero stacks. The drawing pins on its own and builds with the scroll. */
-@media (max-width: 1023px) {
-  .hero-track {
-    height: auto;
+@keyframes riseIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
   }
-
-  .hero-stage {
-    position: relative;
-    top: auto;
-    height: auto;
-    min-height: 0;
-    grid-template-columns: 1fr;
-    gap: 2.5rem;
-    padding: calc(var(--header-h) + 2.5rem) 0 3rem;
-  }
-
-  .hero-cue {
-    display: none;
-  }
-
-  .hero h1 {
-    font-size: clamp(2.3rem, 11vw, 3rem);
-  }
-
-  .sd-figure {
-    --sd-w: min(100vw - 2.5rem, (100svh - var(--header-h) - 1.5rem) * var(--sd-ratio));
-  }
-
-  .sd-track {
-    height: 190svh;
-  }
-
-  .sd-frame {
-    position: sticky;
-    /* Centred in the space under the header. */
-    top: calc(var(--header-h) + (100svh - var(--header-h) - var(--sd-w) / var(--sd-ratio)) / 2);
-  }
-
-  .sd-caption {
-    width: auto;
-  }
-}
-
-/* Phones keep the main grid and bubbles; level labels would be too small to read. */
-@media (max-width: 767px) {
-  .sd-level {
-    display: none;
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
@@ -1740,32 +1613,33 @@ button {
     scroll-behavior: auto;
   }
 
+  .hero-beam,
+  .hero-slide,
+  .hero-brand,
+  .hero h1,
+  .hero-support,
+  .hero-actions,
   .logo-link,
   .hero-brand-wrap {
+    animation: none !important;
     transition: none !important;
   }
 
-  /* The finished drawing is shown as a still: no sticky scroll distance. */
-  .hero-track,
-  .sd-track {
-    height: auto;
+  .hero-slide {
+    opacity: 0;
+    transform: none;
   }
 
-  .sd-frame {
-    position: relative;
-    top: auto;
+  .hero-slide.is-active {
+    opacity: 1;
   }
 
-  .hero-stage {
-    position: relative;
-    top: auto;
-    height: auto;
-    min-height: 0;
-    padding: calc(var(--header-h) + 2.5rem) 0 3rem;
-  }
-
-  .hero-cue {
-    display: none;
+  .hero-brand,
+  .hero h1,
+  .hero-support,
+  .hero-actions {
+    opacity: 1;
+    transform: none;
   }
 }
 
