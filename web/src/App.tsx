@@ -5,13 +5,13 @@ import { ProjectLightbox } from './components/ProjectLightbox'
 import { Careers } from './components/Careers'
 import { LogoMarquee, type ClientLogo } from './components/LogoMarquee'
 import { Wordmark } from './components/Wordmark'
+import { DrawingHero } from './components/drawing/DrawingHero'
 import clientLogos from './data/clientLogos.json'
 import {
   architectClients,
   builderClients,
   featuredProjects,
   firm,
-  heroImages,
   nav,
   principal,
   services,
@@ -32,16 +32,20 @@ function App() {
   const [clientTab, setClientTab] = useState<ClientTab>('Architects')
   const [workFilter, setWorkFilter] = useState<(typeof workFilters)[number]>('All')
   const [lightbox, setLightbox] = useState<ProjectItem | null>(null)
-  const [heroIndex, setHeroIndex] = useState(0)
-  const [scrollProgress, setScrollProgress] = useState(0)
+  const progressRef = useRef<HTMLDivElement>(null)
   const headerRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
+    // Scroll progress writes straight to the DOM. Keeping it out of React state avoids
+    // re-rendering the whole page on every scroll event.
     const onScroll = () => {
       setScrolled(window.scrollY > 24)
       const doc = document.documentElement
       const max = doc.scrollHeight - window.innerHeight
-      setScrollProgress(max > 0 ? window.scrollY / max : 0)
+      const progress = max > 0 ? window.scrollY / max : 0
+      if (progressRef.current) {
+        progressRef.current.style.transform = `scaleX(${progress})`
+      }
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
@@ -67,15 +71,6 @@ function App() {
     }
   }, [menuOpen])
 
-  useEffect(() => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduce || heroImages.length < 2) return
-    const id = window.setInterval(() => {
-      setHeroIndex((i) => (i + 1) % heroImages.length)
-    }, 5500)
-    return () => window.clearInterval(id)
-  }, [])
-
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(firm.mapsQuery)}`
   const whatsappUrl = firm.whatsapp
     ? `https://wa.me/${firm.whatsapp}?text=${encodeURIComponent('Hello Bourna Consultants — enquiry from the website.')}`
@@ -92,11 +87,7 @@ function App() {
 
   return (
     <>
-      <div
-        className="scroll-progress"
-        style={{ transform: `scaleX(${scrollProgress})` }}
-        aria-hidden="true"
-      />
+      <div ref={progressRef} className="scroll-progress" aria-hidden="true" />
 
       <header
         ref={headerRef}
@@ -160,37 +151,7 @@ function App() {
           <Careers />
         ) : (
           <>
-        <section className="hero" aria-label="Introduction">
-          <div className="hero-slides" aria-hidden="true">
-            {heroImages.map((src, i) => (
-              <div
-                key={src}
-                className={['hero-slide', i === heroIndex ? 'is-active' : ''].join(' ')}
-                style={{ backgroundImage: `url(${src})` }}
-              />
-            ))}
-          </div>
-          <div className="hero-bg" aria-hidden="true" />
-          <div className="hero-beam" aria-hidden="true" />
-          <div className="hero-content">
-            <div
-              className={['hero-brand-wrap', scrolled ? 'is-exiting' : ''].join(' ')}
-              aria-hidden={scrolled}
-            >
-              <Wordmark variant="light" className="hero-brand" />
-            </div>
-            <h1>{firm.tagline}</h1>
-            <p className="hero-support">{firm.support}</p>
-            <div className="hero-actions">
-              <a className="btn btn-primary" href="#work">
-                View work
-              </a>
-              <a className="btn btn-ghost" href="#contact">
-                Contact
-              </a>
-            </div>
-          </div>
-        </section>
+        <DrawingHero scrolled={scrolled} />
 
         <section className="stats" aria-label="Practice highlights">
           <div className="wrap stats-grid">

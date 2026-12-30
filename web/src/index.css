@@ -330,62 +330,47 @@ button {
   }
 }
 
-/* ----- Hero ----- */
+/* ----- Hero: living structural drawing ----- */
 .hero {
   position: relative;
-  min-height: 100svh;
-  display: grid;
-  align-items: end;
   color: var(--white);
-  overflow: hidden;
   background: var(--green-deep);
+  overflow: clip;
 }
 
-.hero-slides {
+.hero::before {
+  content: '';
   position: absolute;
   inset: 0;
-}
-
-.hero-slide {
-  position: absolute;
-  inset: 0;
-  background-size: cover;
-  background-position: center;
-  opacity: 0;
-  transform: scale(1.06);
-  transition: opacity 1.4s ease, transform 8s ease;
-}
-
-.hero-slide.is-active {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.hero-bg {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(115deg, rgba(15, 42, 34, 0.88) 18%, rgba(26, 63, 50, 0.55) 48%, rgba(15, 42, 34, 0.72) 100%),
-    linear-gradient(180deg, transparent 35%, rgba(10, 24, 20, 0.88) 100%);
+  background-image:
+    linear-gradient(rgba(197, 214, 205, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(197, 214, 205, 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
   pointer-events: none;
 }
 
-.hero-beam {
-  position: absolute;
-  width: 38%;
-  height: 100%;
-  top: 0;
-  right: 0;
-  background: linear-gradient(105deg, transparent 20%, rgba(247, 246, 243, 0.06) 55%, transparent 80%);
-  pointer-events: none;
-}
-
-.hero-content {
+.hero-track {
   position: relative;
-  z-index: 1;
-  padding: calc(var(--header-h) + 3rem) 0 4.5rem;
+  height: 240vh;
+}
+
+.hero-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 34rem;
   width: min(100% - 2.5rem, var(--max));
   margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  padding: calc(var(--header-h) + 1rem) 0 1.5rem;
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 1;
 }
 
 .hero-brand-wrap {
@@ -401,48 +386,163 @@ button {
 
 .hero-brand {
   display: block;
-  height: clamp(3.4rem, 7vw, 4.75rem);
+  height: clamp(3.4rem, 6vw, 4.5rem);
   width: auto;
-  opacity: 0;
-  animation: riseIn 0.9s ease 0.15s forwards;
 }
 
 .hero h1 {
   font-family: var(--font-serif);
   font-weight: 400;
-  font-size: clamp(2.6rem, 6.5vw, 4.75rem);
+  font-size: clamp(2.4rem, 4.4vw, 3.9rem);
   line-height: 1.05;
   margin: 0 0 1.1rem;
   max-width: 14ch;
-  opacity: 0;
-  animation: riseIn 0.9s ease 0.3s forwards;
 }
 
 .hero-support {
   margin: 0 0 2rem;
   max-width: 36ch;
-  font-size: clamp(1rem, 2vw, 1.15rem);
+  font-size: clamp(1rem, 1.8vw, 1.15rem);
   color: rgba(250, 251, 250, 0.82);
-  opacity: 0;
-  animation: riseIn 0.9s ease 0.45s forwards;
 }
 
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.85rem;
-  opacity: 0;
-  animation: riseIn 0.9s ease 0.6s forwards;
 }
 
-@keyframes riseIn {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
+.hero-cue {
+  margin: 2.5rem 0 0;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(247, 246, 243, 0.6);
+}
+
+.hero-cue::before {
+  content: '';
+  width: 2.5rem;
+  height: 1px;
+  background: currentColor;
+}
+
+.sd-figure {
+  position: relative;
+  margin: 0;
+  min-width: 0;
+}
+
+.sd-frame {
+  position: relative;
+}
+
+.sd-photo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  filter: brightness(0.82) saturate(0.9);
+}
+
+.sd-lines {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.sd-grid {
+  fill: none;
+  stroke: rgba(197, 214, 205, 0.3);
+  stroke-width: 1;
+}
+
+.sd-member {
+  fill: none;
+  stroke: var(--white);
+  stroke-width: 2;
+  stroke-linecap: square;
+}
+
+.sd-accent {
+  fill: none;
+  stroke: #d9b77c;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.sd-bubble {
+  fill: var(--green-deep);
+  stroke: rgba(197, 214, 205, 0.7);
+  stroke-width: 1.5;
+}
+
+.sd-bubble-text {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  fill: rgba(197, 214, 205, 0.95);
+}
+
+.sd-level {
+  font-family: var(--font-display);
+  font-size: 19px;
+  fill: rgba(197, 214, 205, 0.75);
+}
+
+.sd-caption {
+  display: grid;
+  gap: 0.15rem;
+  margin: 1.1rem 0 0;
+  font-size: 0.875rem;
+  color: rgba(247, 246, 243, 0.72);
+}
+
+.sd-caption strong {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--white);
+  letter-spacing: 0.01em;
+}
+
+.sd-note {
+  font-size: 0.78rem;
+  color: rgba(247, 246, 243, 0.5);
+}
+
+@media (max-width: 767px) {
+  .hero-track {
+    height: auto;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+
+  .hero-stage {
+    position: relative;
+    top: auto;
+    height: auto;
+    min-height: 0;
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+    padding: calc(var(--header-h) + 2.5rem) 0 3rem;
+  }
+
+  .hero-cue {
+    display: none;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.3rem, 11vw, 3rem);
+  }
+
+  /* Phones keep the main grid and bubbles; level labels would be too small to read. */
+  .sd-level {
+    display: none;
   }
 }
 
@@ -1491,33 +1591,26 @@ button {
     scroll-behavior: auto;
   }
 
-  .hero-beam,
-  .hero-slide,
-  .hero-brand,
-  .hero h1,
-  .hero-support,
-  .hero-actions,
   .logo-link,
   .hero-brand-wrap {
-    animation: none !important;
     transition: none !important;
   }
 
-  .hero-slide {
-    opacity: 0;
-    transform: none;
+  /* The finished drawing is shown as a still: no sticky scroll distance. */
+  .hero-track {
+    height: auto;
   }
 
-  .hero-slide.is-active {
-    opacity: 1;
+  .hero-stage {
+    position: relative;
+    top: auto;
+    height: auto;
+    min-height: 0;
+    padding: calc(var(--header-h) + 2.5rem) 0 3rem;
   }
 
-  .hero-brand,
-  .hero h1,
-  .hero-support,
-  .hero-actions {
-    opacity: 1;
-    transform: none;
+  .hero-cue {
+    display: none;
   }
 }
 
