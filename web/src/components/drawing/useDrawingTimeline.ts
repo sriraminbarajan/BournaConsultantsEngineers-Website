@@ -6,39 +6,42 @@ gsap.registerPlugin(ScrollTrigger)
 
 /**
  * Build sequence, in seconds on the scrubbed timeline:
- * ground, basements, frame (six storeys with slab edges), load path,
+ * ground, basement, frame (one storey after another, with slab edges), load path,
  * photograph revealed floor by floor, line work recedes, title block.
+ * The storey step adapts to the building, so a tall tower builds at the same overall pace.
  * The set-out (centre lines and labels) fades in on load, outside the timeline.
  */
-const T = {
-  ground: 0,
-  basement: 0.9,
-  frame: 2.3,
-  storey: 0.85,
-  load: 7.7,
-  photo: 8.7,
-  dim: 10.2,
-  title: 10.7,
-} as const
+function timings(storeys: number) {
+  const step = Math.min(0.85, Math.max(0.22, 4.2 / Math.max(1, storeys)))
+  const frame = 2.3
+  const load = frame + Math.max(0, storeys - 1) * step + 1.6
+  const photo = load + 1.0
+  const dim = photo + 1.5
+  const title = dim + 0.5
+  return { step, ground: 0, basement: 0.9, frame, load, photo, dim, title, total: title + 0.8 }
+}
 
-const TOTAL = 11.5
-const STOREYS = 6
 /** Final state for the photograph: hatching and lines recede so the photo reads. */
 const FINAL_HATCH = 0.12
-const FINAL_LINE = 0.55
+const FINAL_LINE = 0.34
+const FINAL_SLAB = 0.22
 
 /**
  * Drives the structural drawing inside `root`.
  * - Desktop (1024px and up): the timeline scrubs with the page through a short pin,
  *   with a gentle parallax between the copy and the sheet, so the page visibly moves.
- * - Below 1024px: the same timeline plays once when the figure enters view.
+ * - Below 1024px: the drawing itself pins under the header and the same timeline follows
+ *   the finger directly, forwards and backwards.
  * - Reduced motion: no animation, the finished drawing is shown.
  * Solid lines use pathLength=1 and dash "1 1", so offset 1 is hidden and 0 is drawn.
  */
-export function useDrawingTimeline(rootRef: RefObject<HTMLElement | null>) {
+export function useDrawingTimeline(rootRef: RefObject<HTMLElement | null>, storeys: number) {
   useLayoutEffect(() => {
     const root = rootRef.current
     if (!root) return
+    const T = timings(storeys)
+    // Each slab grows to its own width, stored on the element.
+    const slabWidth = (_: number, el: Element) => Number(el.getAttribute('data-w'))
 
     const q = <E extends Element>(sel: string) => Array.from(root.querySelectorAll<E>(sel))
     const grp = (name: string, kind: string) =>
@@ -58,14 +61,14 @@ export function useDrawingTimeline(rootRef: RefObject<HTMLElement | null>) {
         gsap.set(kind('hidden'), { opacity: FINAL_LINE })
         gsap.set(kind('draw'), { opacity: FINAL_LINE })
         gsap.set(kind('rebar'), { opacity: 0.35 })
-        gsap.set(kind('slab'), { opacity: 0.45 })
+        gsap.set(kind('slab'), { opacity: FINAL_SLAB })
         gsap.set(labels(), { opacity: 1 })
       })
 
       const setup = (mode: 'desktop' | 'phone') => {
         const photo = root.querySelector<HTMLElement>('.sd-photo')
         const caption = root.querySelector<HTMLElement>('.sd-caption')
-        const figure = root.querySelector<HTMLElement>('.sd-figure')
+        const sheetTrack = root.querySelector<HTMLElement>('.sd-track')
         const sheet = root.querySelector<HTMLElement>('.sd-frame')
         const copy = root.querySelector<HTMLElement>('.hero-copy')
         const track = root.querySelector<HTMLElement>('.hero-track')
@@ -139,18 +142,18 @@ export function useDrawingTimeline(rootRef: RefObject<HTMLElement | null>) {
         // 2. Basements: walls, raft, pads and columns, then slabs and rebar.
         draw(tl, grp('basement', 'draw'), T.basement, 1.0, 0.04)
         tl.to(grp('basement', 'hatch'), { opacity: 1, duration: 0.6 }, T.basement + 0.7)
-        tl.to(grp('basement', 'slab'), { attr: { width: 772 }, duration: 0.9, stagger: 0.25 }, T.basement + 0.9)
+        tl.to(grp('basement', 'slab'), { attr: { width: slabWidth }, duration: 0.9, stagger: 0.25 }, T.basement + 0.9)
         tl.to(grp('basement', 'rebar'), { opacity: 1, duration: 0.5, stagger: 0.01 }, T.basement + 1.4)
 
         // 3. Frame: each storey's columns rise, then its beams, slab edge and hatch.
-        for (let k = 0; k < STOREYS; k++) {
-          const t = T.frame + k * T.storey
+        for (let k = 0; k < storeys; k++) {
+          const t = T.frame + k * T.step
           draw(tl, grp(`col-${k}`, 'draw'), t, 0.6)
           tl.to(grp(`col-${k}`, 'hatch'), { opacity: 1, duration: 0.5 }, t + 0.4)
           draw(tl, grp(`beam-${k}`, 'draw'), t + 0.45, 0.5, 0.06)
           tl.to(grp(`beam-${k}`, 'hatch'), { opacity: 1, duration: 0.5 }, t + 0.7)
           tl.to(grp(`beam-${k}`, 'hidden'), { opacity: 1, duration: 0.4 }, t + 0.8)
-          tl.to(grp(`slab-${k}`, 'slab'), { attr: { width: 772 }, duration: 0.7 }, t + 0.55)
+          tl.to(grp(`slab-${k}`, 'slab'), { attr: { width: slabWidth }, duration: 0.7 }, t + 0.55)
         }
 
         // 4. Load path: the accent line travels from roof to raft.
@@ -161,16 +164,16 @@ export function useDrawingTimeline(rootRef: RefObject<HTMLElement | null>) {
           tl.fromTo(
             photo,
             { clipPath: 'inset(100% 0% 0% 0%)' },
-            { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'steps(6)' },
+            { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.5, ease: 'none' },
             T.photo,
           )
         }
         tl.to(kind('hatch'), { opacity: FINAL_HATCH, duration: 0.6 }, T.dim)
         tl.to(kind('draw'), { opacity: FINAL_LINE, duration: 0.6 }, T.dim)
-        tl.to(kind('center'), { opacity: FINAL_LINE, duration: 0.6 }, T.dim)
+        tl.to(kind('center'), { opacity: FINAL_LINE, duration: 0.6, overwrite: 'auto' }, T.dim)
         tl.to(kind('hidden'), { opacity: FINAL_LINE, duration: 0.6 }, T.dim)
         tl.to(kind('rebar'), { opacity: 0.35, duration: 0.6 }, T.dim)
-        tl.to(kind('slab'), { opacity: 0.45, duration: 0.6 }, T.dim)
+        tl.to(kind('slab'), { opacity: FINAL_SLAB, duration: 0.6 }, T.dim)
 
         // 6. Title block.
         if (caption) {
@@ -184,25 +187,25 @@ export function useDrawingTimeline(rootRef: RefObject<HTMLElement | null>) {
 
         if (mode === 'desktop') {
           // Parallax: the copy and the sheet move at different speeds, so scrolling reads.
-          if (copy) tl.fromTo(copy, { y: 0 }, { y: -40, ease: 'none', duration: TOTAL }, 0)
-          if (sheet) tl.fromTo(sheet, { y: 26 }, { y: -26, ease: 'none', duration: TOTAL }, 0)
+          if (copy) tl.fromTo(copy, { y: 0 }, { y: -40, ease: 'none', duration: T.total }, 0)
+          if (sheet) tl.fromTo(sheet, { y: 26 }, { y: -26, ease: 'none', duration: T.total }, 0)
           if (track) {
             ScrollTrigger.create({
               trigger: track,
               start: 'top top',
               end: 'bottom bottom',
-              scrub: 0.6,
+              scrub: 0.2,
               animation: tl,
             })
           }
-        } else if (figure) {
+        } else if (sheetTrack) {
+          // No smoothing here: the drawing stays locked to the finger.
           ScrollTrigger.create({
-            trigger: figure,
-            start: 'top 80%',
-            once: true,
-            onEnter: () => {
-              tl.timeScale(2).play()
-            },
+            trigger: sheetTrack,
+            start: 'clamp(top 70%)',
+            end: 'bottom bottom',
+            scrub: true,
+            animation: tl,
           })
         }
       }
@@ -212,5 +215,5 @@ export function useDrawingTimeline(rootRef: RefObject<HTMLElement | null>) {
     }, root)
 
     return () => ctx.revert()
-  }, [rootRef])
+  }, [rootRef, storeys])
 }

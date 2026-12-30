@@ -1,10 +1,19 @@
 import { useRef } from 'react'
 import { Wordmark } from '../Wordmark'
 import { featuredProjects, firm } from '../../data/content'
+import { asset } from '../../lib/asset'
+import { BUILDINGS } from './geometry'
 import { StructureFigure } from './StructureFigure'
 import { useDrawingTimeline } from './useDrawingTimeline'
 
-const subject = featuredProjects.find((p) => p.id === 'green-valley-teynampet')
+/** The project drawn in the hero. Its id also selects the building preset in geometry.ts. */
+const HERO_ID = 'blue-jewel'
+const subject = featuredProjects.find((p) => p.id === HERO_ID)
+const building = BUILDINGS[HERO_ID]
+// Detail is "Developer · area · levels" or "area · levels" (Green Valley has no developer).
+const detailParts = subject?.detail.split(' · ') ?? []
+const subjectArea = detailParts.length > 2 ? detailParts[1] : (detailParts[0] ?? '')
+const subjectLevels = detailParts[detailParts.length - 1] ?? ''
 
 type Props = {
   scrolled: boolean
@@ -16,7 +25,8 @@ type Props = {
  */
 export function DrawingHero({ scrolled }: Props) {
   const rootRef = useRef<HTMLElement>(null)
-  useDrawingTimeline(rootRef)
+  const storeys = building.levels.length - 1
+  useDrawingTimeline(rootRef, storeys)
 
   return (
     <section className="hero" aria-label="Introduction" ref={rootRef}>
@@ -44,11 +54,12 @@ export function DrawingHero({ scrolled }: Props) {
 
           {subject && (
             <StructureFigure
-              photo={subject.images[0]}
+              photo={asset(building.photo)}
+              building={building}
               title={subject.name}
               location={subject.location}
-              area={subject.detail.split(' · ')[0]}
-              levels={subject.detail.split(' · ')[1] ?? ''}
+              area={subjectArea}
+              levels={subjectLevels}
             />
           )}
         </div>
