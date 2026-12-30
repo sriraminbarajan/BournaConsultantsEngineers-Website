@@ -426,6 +426,9 @@ function App() {
                   <dd>
                     <a href={firm.phoneHref}>{firm.phone}</a>
                   </dd>
+                  <dd>
+                    <a href={firm.landlineHref}>{firm.landline}</a>
+                  </dd>
                 </div>
                 <div className="contact-item">
                   <dt>Email</dt>

@@ -13,6 +13,8 @@ export const firm = {
   practicingSince: 1988,
   phone: '+91 7538850031',
   phoneHref: 'tel:+917538850031',
+  landline: '044 2485 4603',
+  landlineHref: 'tel:+914424854603',
   /** Set a mobile number (digits only with country code) to enable WhatsApp, e.g. '9198XXXXXXXX' */
   whatsapp: '',
   email: 'bournace@gmail.com',
