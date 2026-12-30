@@ -39,7 +39,7 @@ export function DrawingHero({ scrolled }: Props) {
                 Contact
               </a>
             </div>
-            <p className="hero-cue">Scroll to see how the building is held up</p>
+            <p className="hero-cue">Scroll to see it built</p>
           </div>
 
           {subject && (
