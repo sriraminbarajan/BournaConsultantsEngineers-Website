@@ -22,7 +22,7 @@ export function ProjectLightbox({ project, onClose, origin }: Props) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     const ctx = gsap.context(() => {
-      gsap.fromTo(root, { backgroundColor: 'rgba(10, 21, 18, 0)' }, { backgroundColor: 'rgba(10, 21, 18, 0.85)', duration: 0.4 })
+      gsap.fromTo(root, { backgroundColor: 'rgba(28, 31, 29, 0)' }, { backgroundColor: 'rgba(28, 31, 29, 0.86)', duration: 0.4 })
 
       const desktop = window.matchMedia('(min-width: 1024px)').matches
       if (origin && desktop) {
@@ -42,6 +42,30 @@ export function ProjectLightbox({ project, onClose, origin }: Props) {
 
     return () => ctx.revert()
   }, [origin])
+
+  // Keyboard focus moves into the dialog, stays there, and returns to the card on close.
+  useEffect(() => {
+    const root = rootRef.current
+    if (!root) return
+    const before = document.activeElement as HTMLElement | null
+    root.querySelector<HTMLElement>('.lightbox-close')?.focus({ preventScroll: true })
+    const onTab = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab') return
+      const buttons = root.querySelectorAll<HTMLElement>('button')
+      const first = buttons[0]
+      const last = buttons[buttons.length - 1]
+      const edge = e.shiftKey ? first : last
+      if (document.activeElement === edge || !root.contains(document.activeElement)) {
+        e.preventDefault()
+        ;(e.shiftKey ? last : first).focus()
+      }
+    }
+    window.addEventListener('keydown', onTab)
+    return () => {
+      window.removeEventListener('keydown', onTab)
+      before?.focus({ preventScroll: true })
+    }
+  }, [])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -94,12 +118,11 @@ export function ProjectLightbox({ project, onClose, origin }: Props) {
           )}
         </div>
         <div className="lightbox-meta">
-          <p className="lightbox-type">{project.type}</p>
           <h3>{project.name}</h3>
           <p>
-            {project.location}
-            {project.detail ? ` · ${project.detail}` : ''}
+            {project.type}, {project.location}
           </p>
+          {project.detail && <p>{project.detail}</p>}
           {images.length > 1 && (
             <p className="lightbox-count">
               {index + 1} / {images.length}

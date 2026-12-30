@@ -68,7 +68,8 @@ export function CountUp({
   }, [started, value, durationMs])
 
   return (
-    <span ref={ref} aria-label={finalLabel}>
+    <span ref={ref}>
+      <span className="sr-only">{finalLabel}</span>
       <span aria-hidden="true">
         {format(display)}
         {suffix}

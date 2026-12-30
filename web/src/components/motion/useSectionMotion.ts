@@ -40,26 +40,22 @@ export function useSectionMotion() {
         if (timeline) {
           const items = gsap.utils.toArray<HTMLElement>('.timeline-item')
           const across = window.matchMedia('(min-width: 861px)')
-          gsap.fromTo(
-            timeline,
-            { '--rule': 0 },
-            {
-              '--rule': 1,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: timeline,
-                start: 'top 85%',
-                end: () => (across.matches ? 'top 40%' : 'bottom 70%'),
-                scrub: 0.5,
-              },
-              onUpdate() {
-                const drawn = this.progress()
-                items.forEach((item, i) => {
-                  if (drawn > i / items.length) item.classList.add('is-reached')
-                })
-              },
+          // Only ever draws forward: scrolling back up leaves the line and markers in place.
+          let drawn = 0
+          gsap.set(timeline, { '--rule': 0 })
+          ScrollTrigger.create({
+            trigger: timeline,
+            start: 'top 85%',
+            end: () => (across.matches ? 'top 40%' : 'bottom 70%'),
+            onUpdate: ({ progress }) => {
+              if (progress <= drawn) return
+              drawn = progress
+              gsap.to(timeline, { '--rule': drawn, duration: 0.4, ease: 'power2.out', overwrite: true })
+              items.forEach((item, i) => {
+                if (drawn > i / items.length) item.classList.add('is-reached')
+              })
             },
-          )
+          })
         }
 
         // An observer, not a scroll position, so filtering can move cards without hiding any.

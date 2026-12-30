@@ -61,13 +61,14 @@ export function ProjectCard({ project, onOpen }: Props) {
             >
               ›
             </button>
-            <div className="project-dots" aria-hidden="true">
+            <div className="project-dots" role="group" aria-label={`Photos of ${project.name}`}>
               {images.map((src, i) => (
                 <button
                   key={src}
                   type="button"
                   className={i === index ? 'is-active' : ''}
                   aria-label={`Photo ${i + 1}`}
+                  aria-current={i === index || undefined}
                   onClick={() => setIndex(i)}
                 />
               ))}

@@ -139,13 +139,15 @@ export function HeroModel({ scrolled, onPhoto, onFail }: Props) {
       const set = (vars: Partial<Pose>, at: number, duration: number) => tl.to(pose, { ...vars, duration }, at)
       const steps = gsap.utils.toArray<HTMLElement>('.hm-step', el)
       const step = (i: number, at: number, until: number) => {
-        tl.fromTo(steps[i], { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 0.035 }, at)
-        tl.to(steps[i], { autoAlpha: 0, y: -drift, duration: 0.03 }, until)
+        tl.fromTo(steps[i], { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.035 }, at)
+        tl.to(steps[i], { opacity: 0, y: -drift, duration: 0.03 }, until)
       }
 
       // 1. Comes apart
       tl.to('.hm-cue', { autoAlpha: 0, duration: 0.03 }, 0)
-      tl.to('.hm-intro', { autoAlpha: 0, y: -drift, duration: 0.09 }, 0.03)
+      tl.to('.hm-intro', { opacity: 0, y: -drift, duration: 0.09 }, 0.03)
+      // The text stays available to screen readers; the hidden buttons must not take clicks or focus.
+      tl.set('.hm-intro .hero-actions', { visibility: 'hidden' }, 0.115)
       set({ live: 0 }, 0, 0.12)
       move(shots.apart, 0, 0.2)
       set({ wall: 1 }, 0.005, 0.2)
@@ -185,7 +187,7 @@ export function HeroModel({ scrolled, onPhoto, onFail }: Props) {
       // 6. The front opens into the photo
       tl.to(reveal, { slit: 1, duration: 0.045, ease: 'power1.inOut' }, 0.865)
       tl.to(reveal, { grow: 1, duration: 0.075, ease: 'power1.in' }, 0.905)
-      tl.fromTo('.hm-place', { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.02 }, 0.98)
+      tl.fromTo('.hm-place', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.02 }, 0.98)
 
       sync()
       const watch = new ResizeObserver(sync)

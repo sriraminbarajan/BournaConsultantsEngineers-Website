@@ -27,7 +27,7 @@ npm run build
 | Field | Value |
 |-------|-------|
 | Principal | S.P.S. Inbarajan, M.E. (Structural Engg.) |
-| Phone | 044-24854603 |
+| Phone | +91 7538850031 |
 | Email | bournace@gmail.com |
 | Address | 50, Kirupasankari St, West Mambalam, Chennai 600 033 |
 | Stats | **38+** years (from 1988), **13,000+** projects |

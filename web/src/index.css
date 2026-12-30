@@ -61,6 +61,16 @@ button {
   background: none;
 }
 
+/* Read by screen readers, not shown. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .wrap {
   width: min(100% - 2.5rem, var(--max));
   margin-inline: auto;
@@ -530,8 +540,8 @@ button {
 }
 
 .hm-step {
-  width: min(36%, 21rem);
-  visibility: hidden;
+  width: min(36%, 22.5rem);
+  opacity: 0;
 }
 
 .hm-step h2 {
@@ -559,7 +569,7 @@ button {
   font-size: clamp(2rem, 4vw, 3.25rem);
   line-height: 1.1;
   color: var(--white);
-  visibility: hidden;
+  opacity: 0;
 }
 
 /* Upright screens: text at the top, model underneath. */
@@ -1104,7 +1114,7 @@ button {
   height: 2rem;
   display: grid;
   place-items: center;
-  background: rgba(15, 42, 34, 0.72);
+  background: rgba(28, 31, 29, 0.72);
   color: var(--white);
   font-size: 1.35rem;
   line-height: 1;
@@ -1114,7 +1124,7 @@ button {
 }
 
 .project-nav:hover {
-  background: rgba(15, 42, 34, 0.92);
+  background: rgba(28, 31, 29, 0.92);
 }
 
 .project-nav-prev {
@@ -1171,7 +1181,7 @@ button {
   font-weight: 700;
   letter-spacing: 0.06em;
   color: var(--white);
-  background: rgba(15, 42, 34, 0.72);
+  background: rgba(28, 31, 29, 0.72);
   padding: 0.2rem 0.4rem;
 }
 
@@ -1189,6 +1199,16 @@ button {
   font-weight: 500;
   font-size: 1.35rem;
   line-height: 1.2;
+}
+
+.project-title-btn {
+  padding: 0;
+  color: inherit;
+  text-align: left;
+}
+
+.project-title-btn:hover {
+  color: var(--green);
 }
 
 .project-meta p {
@@ -1629,15 +1649,6 @@ button {
 
 .lightbox-meta {
   padding: 1.25rem 1.5rem 1.5rem;
-}
-
-.lightbox-type {
-  margin: 0 0 0.25rem;
-  font-size: 0.9rem;
-  letter-spacing: 0;
-  text-transform: none;
-  color: var(--green-mid);
-  font-weight: 600;
 }
 
 .lightbox-meta h3 {

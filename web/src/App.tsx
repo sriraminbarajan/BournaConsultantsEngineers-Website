@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { Flip } from 'gsap/Flip'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { CountUp } from './components/CountUp'
 import { ProjectCard, type ProjectItem } from './components/ProjectCard'
 import { ProjectLightbox } from './components/ProjectLightbox'
@@ -28,7 +29,7 @@ import './index.css'
 
 type ClientTab = 'Architects' | 'Builders'
 
-gsap.registerPlugin(Flip)
+gsap.registerPlugin(Flip, ScrollTrigger)
 
 /** One small model per service, in the order the services are listed. */
 const SERVICE_MODELS: ModelKind[] = ['frame', 'plan', 'collaboration', 'tank']
@@ -64,6 +65,11 @@ function App() {
   const showPhotos = useCallback(() => setHero('photos'), [])
 
   useSectionMotion()
+
+  // The photo hero is much shorter, so everything below it starts at a new scroll position.
+  useEffect(() => {
+    ScrollTrigger.refresh()
+  }, [hero])
 
   useEffect(() => {
     // Scroll progress writes straight to the DOM. Keeping it out of React state avoids
@@ -329,7 +335,7 @@ function App() {
                 <h2 className="section-title">Projects across typologies and scales.</h2>
               </div>
               <p className="work-note">
-                Cinema, residential, IT, and institutional commissions — click any project for a
+                Cinema, residential, IT, and institutional commissions. Open any project for a
                 larger view.
               </p>
             </div>
@@ -443,8 +449,8 @@ function App() {
 
               <div className="contact-panel">
                 <p>
-                  Prefer a call, email
-                  {whatsappUrl ? ', or WhatsApp' : ''}? We respond during office hours.
+                  {whatsappUrl ? 'Call, email or WhatsApp us.' : 'Call or email us.'} We respond during
+                  office hours.
                 </p>
                 <div className="contact-actions">
                   <a className="btn btn-solid" href={firm.phoneHref}>

@@ -11,8 +11,8 @@ export const firm = {
   projectsNote: 'Every drawing certified by the Chief Consultant',
   founded: 1992,
   practicingSince: 1988,
-  phone: '044-24854603',
-  phoneHref: 'tel:+914424854603',
+  phone: '+91 7538850031',
+  phoneHref: 'tel:+917538850031',
   /** Set a mobile number (digits only with country code) to enable WhatsApp, e.g. '9198XXXXXXXX' */
   whatsapp: '',
   email: 'bournace@gmail.com',
