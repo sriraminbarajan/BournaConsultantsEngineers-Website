@@ -11,7 +11,7 @@ export type ProjectItem = {
 
 type Props = {
   project: ProjectItem
-  onOpen: (project: ProjectItem) => void
+  onOpen: (project: ProjectItem, origin: DOMRect) => void
 }
 
 export function ProjectCard({ project, onOpen }: Props) {
@@ -31,7 +31,7 @@ export function ProjectCard({ project, onOpen }: Props) {
         <button
           type="button"
           className="project-open"
-          onClick={() => onOpen(project)}
+          onClick={(e) => onOpen(project, e.currentTarget.getBoundingClientRect())}
           aria-label={`Open gallery for ${project.name}`}
         >
           <img
@@ -81,7 +81,7 @@ export function ProjectCard({ project, onOpen }: Props) {
       <div className="project-meta">
         <p className="project-type">{project.type}</p>
         <h3>
-          <button type="button" className="project-title-btn" onClick={() => onOpen(project)}>
+          <button type="button" className="project-title-btn" onClick={(e) => onOpen(project, e.currentTarget.getBoundingClientRect())}>
             {project.name}
           </button>
         </h3>

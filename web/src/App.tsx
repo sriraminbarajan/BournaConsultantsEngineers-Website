@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { gsap } from 'gsap'
+import { Flip } from 'gsap/Flip'
 import { CountUp } from './components/CountUp'
 import { ProjectCard, type ProjectItem } from './components/ProjectCard'
 import { ProjectLightbox } from './components/ProjectLightbox'
@@ -6,6 +8,8 @@ import { Careers } from './components/Careers'
 import { LogoMarquee, type ClientLogo } from './components/LogoMarquee'
 import { Wordmark } from './components/Wordmark'
 import { DrawingHero } from './components/drawing/DrawingHero'
+import { ServiceDiagram, type DiagramKind } from './components/ServiceDiagram'
+import { useSectionMotion } from './components/motion/useSectionMotion'
 import clientLogos from './data/clientLogos.json'
 import {
   architectClients,
@@ -22,6 +26,11 @@ import './index.css'
 
 type ClientTab = 'Architects' | 'Builders'
 
+gsap.registerPlugin(Flip)
+
+/** One line diagram per service, in the order the services are listed. */
+const SERVICE_DIAGRAMS: DiagramKind[] = ['beam', 'section', 'plan', 'tank']
+
 const logos = clientLogos as ClientLogo[]
 const architectLogos = logos.filter((logo) => logo.category === 'architect')
 const builderLogos = logos.filter((logo) => logo.category === 'builder')
@@ -32,7 +41,11 @@ function App() {
   const [clientTab, setClientTab] = useState<ClientTab>('Architects')
   const [workFilter, setWorkFilter] = useState<(typeof workFilters)[number]>('All')
   const [lightbox, setLightbox] = useState<ProjectItem | null>(null)
+  const [lightboxOrigin, setLightboxOrigin] = useState<DOMRect | null>(null)
+  const flipState = useRef<ReturnType<typeof Flip.getState> | null>(null)
   const progressRef = useRef<HTMLDivElement>(null)
+
+  useSectionMotion()
   const headerRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
@@ -70,6 +83,33 @@ function App() {
       window.removeEventListener('keydown', onKey)
     }
   }, [menuOpen])
+
+  // Filtering: on desktop the remaining cards glide to their new places (Flip).
+  // Phones and reduced motion change the filter instantly.
+  const changeFilter = (filter: (typeof workFilters)[number]) => {
+    if (window.matchMedia('(min-width: 1024px) and (prefers-reduced-motion: no-preference)').matches) {
+      flipState.current = Flip.getState('.work-grid .project')
+    }
+    setWorkFilter(filter)
+  }
+
+  useLayoutEffect(() => {
+    const state = flipState.current
+    if (!state) return
+    flipState.current = null
+    Flip.from(state, {
+      duration: 0.6,
+      ease: 'power2.inOut',
+      onEnter: (els) => gsap.fromTo(els, { opacity: 0 }, { opacity: 1, duration: 0.4 }),
+    })
+  }, [workFilter])
+
+  const openLightbox = (project: ProjectItem, origin: DOMRect) => {
+    setLightboxOrigin(origin)
+    setLightbox(project)
+  }
+
+  const closeLightbox = () => setLightbox(null)
 
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(firm.mapsQuery)}`
   const whatsappUrl = firm.whatsapp
@@ -158,6 +198,7 @@ function App() {
             <div className="stat">
               <strong>
                 <CountUp value={firm.years} suffix="+" />
+                <span className="stat-dim" aria-hidden="true" />
               </strong>
               <span className="stat-label">Years in practice</span>
             </div>
@@ -168,12 +209,16 @@ function App() {
                   suffix="+"
                   format={(n) => Math.round(n).toLocaleString('en-IN')}
                 />
+                <span className="stat-dim" aria-hidden="true" />
               </strong>
               <span className="stat-label">Projects completed</span>
               <span className="stat-note">{firm.projectsNote}</span>
             </div>
             <div className="stat">
-              <strong>Chennai</strong>
+              <strong>
+                Chennai
+                <span className="stat-dim" aria-hidden="true" />
+              </strong>
               <span className="stat-label">Based in Chennai, work across India</span>
             </div>
           </div>
@@ -249,6 +294,7 @@ function App() {
             <div className="services-list">
               {services.map((service) => (
                 <article className="service-item" key={service.title}>
+                  <ServiceDiagram kind={SERVICE_DIAGRAMS[services.indexOf(service) % SERVICE_DIAGRAMS.length]} />
                   <h3>{service.title}</h3>
                   <p>{service.text}</p>
                 </article>
@@ -277,7 +323,7 @@ function App() {
                   type="button"
                   className={['filter-chip', workFilter === filter ? 'is-active' : ''].join(' ')}
                   aria-pressed={workFilter === filter}
-                  onClick={() => setWorkFilter(filter)}
+                  onClick={() => changeFilter(filter)}
                 >
                   {filter}
                 </button>
@@ -289,7 +335,7 @@ function App() {
                 <ProjectCard
                   key={project.id}
                   project={project}
-                  onOpen={setLightbox}
+                  onOpen={openLightbox}
                 />
               ))}
             </div>
@@ -420,7 +466,7 @@ function App() {
       </footer>
 
       {lightbox && (
-        <ProjectLightbox project={lightbox} onClose={() => setLightbox(null)} />
+        <ProjectLightbox project={lightbox} onClose={closeLightbox} origin={lightboxOrigin} />
       )}
     </>
   )

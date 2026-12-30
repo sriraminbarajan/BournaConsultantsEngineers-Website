@@ -351,7 +351,7 @@ button {
 
 .hero-track {
   position: relative;
-  height: 240vh;
+  height: 160vh;
 }
 
 .hero-stage {
@@ -457,24 +457,73 @@ button {
   overflow: visible;
 }
 
-.sd-grid {
+/* Centre lines: dash-dot, as on a CAD sheet. Opacity is driven by the timeline. */
+.sd-center {
   fill: none;
-  stroke: rgba(197, 214, 205, 0.3);
+  stroke: rgba(197, 214, 205, 0.4);
   stroke-width: 1;
+  stroke-dasharray: 18 4 3 4;
 }
 
+/* Solid object lines. */
 .sd-member {
   fill: none;
   stroke: var(--white);
   stroke-width: 2;
   stroke-linecap: square;
+  stroke-linejoin: miter;
 }
 
+/* Hidden lines: dashed, thinner, as on a CAD sheet. */
+.sd-hidden {
+  fill: none;
+  stroke: rgba(247, 246, 243, 0.8);
+  stroke-width: 1.2;
+  stroke-dasharray: 6 4;
+}
+
+/* Load path: the one accent colour in the drawing. */
 .sd-accent {
   fill: none;
   stroke: #d9b77c;
   stroke-width: 3;
   stroke-linecap: round;
+}
+
+.sd-hatch-line {
+  stroke: rgba(197, 214, 205, 0.55);
+  stroke-width: 1;
+}
+
+.sd-soil-dot {
+  fill: rgba(197, 214, 205, 0.5);
+}
+
+.sd-slab {
+  fill: rgba(247, 246, 243, 0.7);
+}
+
+.sd-rebar {
+  fill: var(--white);
+}
+
+.sd-datum {
+  fill: none;
+  stroke: rgba(197, 214, 205, 0.8);
+  stroke-width: 1.2;
+}
+
+/* Plotter head: a small cross-hair that follows the line being drawn. */
+.sd-head {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sd-head circle,
+.sd-head path {
+  fill: none;
+  stroke: #d9b77c;
+  stroke-width: 1.4;
 }
 
 .sd-bubble {
@@ -485,39 +534,64 @@ button {
 
 .sd-bubble-text {
   font-family: var(--font-display);
-  font-size: 19px;
+  font-size: 14px;
   font-weight: 600;
   fill: rgba(197, 214, 205, 0.95);
 }
 
 .sd-level {
   font-family: var(--font-display);
-  font-size: 19px;
+  font-size: 18px;
   fill: rgba(197, 214, 205, 0.75);
 }
 
 .sd-caption {
-  display: grid;
-  gap: 0.15rem;
   margin: 1.1rem 0 0;
   font-size: 0.875rem;
   color: rgba(247, 246, 243, 0.72);
 }
 
-.sd-caption strong {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1rem;
+/* Title block: a bordered CAD-style table. */
+.sd-titleblock {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 0;
+  border: 1px solid rgba(197, 214, 205, 0.35);
+}
+
+.sd-titleblock > div {
+  padding: 0.55rem 0.75rem 0.6rem;
+  border-bottom: 1px solid rgba(197, 214, 205, 0.2);
+}
+
+.sd-titleblock > div:nth-child(odd) {
+  border-right: 1px solid rgba(197, 214, 205, 0.2);
+}
+
+.sd-titleblock > div:nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
+
+.sd-titleblock dt {
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(197, 214, 205, 0.75);
+}
+
+.sd-titleblock dd {
+  margin: 0.15rem 0 0;
+  font-size: 0.9rem;
   color: var(--white);
-  letter-spacing: 0.01em;
 }
 
-.sd-note {
-  font-size: 0.78rem;
-  color: rgba(247, 246, 243, 0.5);
+.sd-titleblock > div:last-child dd {
+  font-size: 0.8rem;
+  color: rgba(247, 246, 243, 0.6);
 }
 
-@media (max-width: 767px) {
+/* Below 1024px the hero stacks and the drawing plays once (no pinned scroll). */
+@media (max-width: 1023px) {
   .hero-track {
     height: auto;
   }
@@ -540,7 +614,10 @@ button {
     font-size: clamp(2.3rem, 11vw, 3rem);
   }
 
-  /* Phones keep the main grid and bubbles; level labels would be too small to read. */
+}
+
+/* Phones keep the main grid and bubbles; level labels would be too small to read. */
+@media (max-width: 767px) {
   .sd-level {
     display: none;
   }
@@ -601,14 +678,30 @@ button {
 }
 
 .stat strong {
-  display: block;
+  display: inline-block;
+  position: relative;
+  vertical-align: top;
   font-family: var(--font-serif);
   font-size: clamp(3.25rem, 8vw, 5rem);
   font-weight: 400;
   line-height: 0.95;
-  margin-bottom: 0.55rem;
+  margin-bottom: 0.9rem;
   letter-spacing: -0.02em;
 }
+
+/* Dimension line under each figure, with end ticks. It scales in when the figure is seen. */
+.stat-dim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.55rem;
+  height: 0.6rem;
+  border: 1px solid rgba(197, 214, 205, 0.7);
+  border-top: 0;
+  pointer-events: none;
+}
+
+
 
 .stat-label {
   display: block;
@@ -745,12 +838,26 @@ button {
 }
 
 .timeline {
+  --rule: 1;
+  position: relative;
   list-style: none;
   margin: 2.75rem 0 0;
   padding: 0;
   display: grid;
   gap: 0;
-  border-left: 3px solid var(--green);
+}
+
+/* The green rule draws down as the timeline scrolls into view. */
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--green);
+  transform-origin: 50% 0%;
+  transform: scaleY(var(--rule));
 }
 
 .timeline-item {
@@ -768,6 +875,13 @@ button {
   top: 0.35rem;
   width: 9px;
   height: 9px;
+  background: var(--paper);
+  border: 2px solid var(--green);
+  transition: background 0.4s ease;
+}
+
+/* A year marker fills once the reader reaches it. */
+.timeline-item.is-reached::before {
   background: var(--green);
 }
 
@@ -1023,17 +1137,30 @@ button {
   gap: 0.35rem;
 }
 
+/* Each dot has a 24px hit area; the visible dot is drawn with ::before. */
 .project-dots button {
-  width: 0.45rem;
-  height: 0.45rem;
+  position: relative;
+  width: 1.5rem;
+  height: 1.5rem;
   padding: 0;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.45);
+  background: none;
   border: none;
   cursor: pointer;
 }
 
-.project-dots button.is-active {
+.project-dots button::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.project-dots button.is-active::before {
   background: var(--white);
 }
 
@@ -1614,3 +1741,83 @@ button {
   }
 }
 
+/* ----- Touch targets on phones and tablets ----- */
+@media (max-width: 1023px) {
+  .filter-chip {
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .project-title-btn {
+    padding: 0.4rem 0;
+  }
+
+  .project-nav {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .contact-item dd a,
+  .site-footer a {
+    display: inline-block;
+    padding-block: 0.5rem;
+  }
+}
+
+@media (min-width: 981px) {
+  .nav a {
+    padding-block: 0.4rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .project-dots {
+    bottom: 0.1rem;
+  }
+}
+
+/* ----- Service line diagrams ----- */
+.service-diagram {
+  display: block;
+  width: 100%;
+  max-width: 12rem;
+  height: auto;
+  margin: 0 0 1.25rem;
+  color: var(--green);
+  overflow: visible;
+}
+
+.service-diagram path,
+.service-diagram rect,
+.service-diagram circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.service-diagram .sd-svc-cell {
+  fill: currentColor;
+  stroke: none;
+}
+
+.service-diagram .sd-svc-center {
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-dasharray: 10 3 2 3;
+}
+
+.service-diagram .sd-svc-load {
+  stroke: var(--rebar);
+}
+
+.service-diagram .sd-svc-deflect {
+  stroke-dasharray: 4 3;
+}
+
+.service-diagram .sd-svc-water {
+  fill: rgba(26, 63, 50, 0.22);
+  stroke: none;
+}

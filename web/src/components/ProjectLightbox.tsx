@@ -1,14 +1,47 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { gsap } from 'gsap'
 import type { ProjectItem } from './ProjectCard'
 
 type Props = {
   project: ProjectItem
   onClose: () => void
+  /** Where the clicked card sits on screen. The larger view opens out of it on desktop. */
+  origin: DOMRect | null
 }
 
-export function ProjectLightbox({ project, onClose }: Props) {
+export function ProjectLightbox({ project, onClose, origin }: Props) {
   const [index, setIndex] = useState(0)
   const images = project.images
+  const rootRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+
+  useLayoutEffect(() => {
+    const root = rootRef.current
+    const panel = panelRef.current
+    if (!root || !panel) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(root, { backgroundColor: 'rgba(10, 21, 18, 0)' }, { backgroundColor: 'rgba(10, 21, 18, 0.85)', duration: 0.4 })
+
+      const desktop = window.matchMedia('(min-width: 1024px)').matches
+      if (origin && desktop) {
+        const r = panel.getBoundingClientRect()
+        const dx = origin.left + origin.width / 2 - (r.left + r.width / 2)
+        const dy = origin.top + origin.height / 2 - (r.top + r.height / 2)
+        const scale = Math.min(origin.width / r.width, origin.height / r.height)
+        gsap.fromTo(
+          panel,
+          { x: dx, y: dy, scale, opacity: 0.6 },
+          { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.7, ease: 'power3.out' },
+        )
+      } else {
+        gsap.fromTo(panel, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out' })
+      }
+    }, root)
+
+    return () => ctx.revert()
+  }, [origin])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -26,13 +59,14 @@ export function ProjectLightbox({ project, onClose }: Props) {
 
   return (
     <div
+      ref={rootRef}
       className="lightbox"
       role="dialog"
       aria-modal="true"
       aria-label={`${project.name} gallery`}
       onClick={onClose}
     >
-      <div className="lightbox-panel" onClick={(e) => e.stopPropagation()}>
+      <div ref={panelRef} className="lightbox-panel" onClick={(e) => e.stopPropagation()}>
         <button type="button" className="lightbox-close" onClick={onClose} aria-label="Close">
           ×
         </button>

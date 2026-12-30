@@ -47,7 +47,8 @@ export function DrawingHero({ scrolled }: Props) {
               photo={subject.images[0]}
               title={subject.name}
               location={subject.location}
-              detail={subject.detail}
+              area={subject.detail.split(' · ')[0]}
+              levels={subject.detail.split(' · ')[1] ?? ''}
             />
           )}
         </div>
