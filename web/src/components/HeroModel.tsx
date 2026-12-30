@@ -289,8 +289,21 @@ export function HeroModel({ scrolled, onPhoto, onFail }: Props) {
 function Picture({ className, onError }: { className?: string; onError: () => void }) {
   return (
     <picture>
-      <source media="not all and (min-aspect-ratio: 1/1)" srcSet={finale.tall} />
-      <img className={className} src={finale.wide} alt="" decoding="async" onError={onError} />
+      {/* Sizes follow placePicture: each picture covers the whole screen. */}
+      <source
+        media="not all and (min-aspect-ratio: 1/1)"
+        srcSet={finale.tallSet}
+        sizes="max(100vw, 75vh)"
+      />
+      <img
+        className={className}
+        sizes="max(100vw, 178vh)"
+        srcSet={finale.wideSet}
+        src={finale.wide}
+        alt=""
+        decoding="async"
+        onError={onError}
+      />
     </picture>
   )
 }

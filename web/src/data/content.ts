@@ -101,7 +101,8 @@ export const heroImages = [
 export const finale = {
   name: 'Blue Jewel, Muttukadu',
   wide: asset('hero/blue-jewel.webp'),
-  tall: asset('hero/blue-jewel-tall.webp'),
+  wideSet: `${asset('hero/blue-jewel-sm.webp')} 1800w, ${asset('hero/blue-jewel.webp')} 3200w`,
+  tallSet: `${asset('hero/blue-jewel-tall-sm.webp')} 1080w, ${asset('hero/blue-jewel-tall.webp')} 1800w`,
 }
 
 /** Featured projects — images in /public/projects/ */
