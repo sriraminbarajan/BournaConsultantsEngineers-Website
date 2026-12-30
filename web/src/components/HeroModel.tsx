@@ -140,8 +140,8 @@ export function HeroModel({ scrolled, onPhoto, onFail }: Props) {
           trigger: el,
           start: 'top top',
           end: () => `+=${el.offsetHeight - box.offsetHeight}`,
-          // Touch follows the finger exactly; a mouse wheel gets a trace of smoothing.
-          scrub: window.matchMedia('(pointer: coarse)').matches ? true : 0.25,
+          // Touch follows the finger exactly; a mouse wheel gets a little smoothing.
+          scrub: window.matchMedia('(pointer: coarse)').matches ? true : 0.4,
         },
         onUpdate: sync,
       })
@@ -221,8 +221,8 @@ export function HeroModel({ scrolled, onPhoto, onFail }: Props) {
       }
     }
 
-    mm.add('(min-aspect-ratio: 1/1)', () => build(WIDE, 32, 70 / 300))
-    mm.add('not all and (min-aspect-ratio: 1/1)', () => build(box.clientHeight <= 780 ? SHORT : TALL, 0, 70 / 240))
+    mm.add('(min-aspect-ratio: 1/1)', () => build(WIDE, 32, 70 / 400))
+    mm.add('not all and (min-aspect-ratio: 1/1)', () => build(box.clientHeight <= 780 ? SHORT : TALL, 0, 70 / 320))
     return () => mm.revert()
   }, [pose, onPhoto])
 

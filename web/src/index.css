@@ -434,8 +434,8 @@ button {
 /* ----- 3D model hero ----- */
 .hero-model {
   position: relative;
-  /* The stage stays put while the page scrolls: 360 for the movement, plus three stops of 70. */
-  height: calc(100lvh + 570svh);
+  /* The stage stays put while the page scrolls: 480 for the movement, plus three stops of 70. */
+  height: calc(100lvh + 690svh);
   background: var(--paper);
 }
 
@@ -607,7 +607,7 @@ button {
 /* Upright screens: text at the top, model underneath. */
 @media not all and (min-aspect-ratio: 1/1) {
   .hero-model {
-    height: calc(100lvh + 498svh); /* 288 of movement and three stops */
+    height: calc(100lvh + 594svh); /* 384 of movement and three stops */
   }
 
   .hm-intro,
