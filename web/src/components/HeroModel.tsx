@@ -13,18 +13,24 @@ const ModelStage = lazy(() => import('./model/ModelStage'))
 
 const STEPS = [
   {
-    title: 'Foundations',
-    text: 'Piles carry the building down to firm ground. We design the piles and their caps, and detail the steel inside them.',
+    title: 'Pile foundations',
+    text: 'We specialise in pile foundation design, from pile layout and pile caps to full reinforcement detailing.',
   },
   {
-    title: 'Frame',
-    text: 'Columns, beams and core. Hidden once the building is finished, and holding up all of it.',
+    title: 'Structural frames',
+    text: 'Since 1988 we have designed homes, offices, hotels, cinemas, factories and colleges.',
   },
   {
-    title: 'Floors',
-    text: 'Each floor becomes a drawing the site can build from, certified by the Chief Consultant.',
+    title: 'Certified drawings',
+    text: 'Our CAD team details every floor for site, and our Chief Consultant certifies every drawing.',
   },
 ]
+
+/**
+ * When the model stops at each caption, on a scale where all the movement runs from 0 to 1.
+ * The extra scrolling for the stops is slotted in at these points.
+ */
+const STOPS = [0.36, 0.515, 0.69]
 
 type Shot = Pick<Pose, 'yaw' | 'pitch' | 'fov' | 'tx' | 'ty' | 'tz' | 'fitW' | 'fitH' | 'fx' | 'fy'>
 type Shots = Record<'open' | 'apart' | 'foundations' | 'frame' | 'floors' | 'front', Shot>
@@ -51,6 +57,13 @@ const TALL: Shots = {
   // The plan is turned to stand upright, so it fills a phone.
   floors: { yaw: Math.PI / 2, pitch: Math.PI / 2, fov: 4, tx: -1.4, ty: planLevel, tz: -1.4, fitW: 23.5, fitH: 46, fx: 0.5, fy: 0.59 },
   front: { yaw: 0, pitch: 0, fov: 12, ...faceMiddle, fitW: 23, fitH: 56, fx: 0.5, fy: 0.55 },
+}
+
+/** Short upright screens: the taller shots sit lower and smaller, clear of the captions. */
+const SHORT: Shots = {
+  ...TALL,
+  frame: { ...TALL.frame, fitH: 92, fy: 0.65 },
+  floors: { ...TALL.floors, fitW: 27, fitH: 53, fy: 0.61 },
 }
 
 const REST: Omit<Pose, keyof Shot> = {
@@ -92,7 +105,8 @@ export function HeroModel({ scrolled, onPhoto, onFail }: Props) {
     const mm = gsap.matchMedia(el)
 
     // `drift` is how far text moves as it leaves. On phones it only fades, as it sits under the header.
-    const build = (shots: Shots, drift: number) => {
+    // `hold` is the length of a stop compared with all the movement. Both match the heights in index.css.
+    const build = (shots: Shots, drift: number, hold: number) => {
       Object.assign(pose, shots.open, REST)
       const reveal = { slit: 0, grow: 0 }
       let wasPhoto = false
@@ -134,14 +148,21 @@ export function HeroModel({ scrolled, onPhoto, onFail }: Props) {
         onUpdate: sync,
       })
 
-      const move = (shot: Shot, at: number, duration: number) =>
-        tl.to(pose, { ...shot, duration, ease: 'sine.inOut' }, at)
-      const set = (vars: Partial<Pose>, at: number, duration: number) => tl.to(pose, { ...vars, duration }, at)
+      // Where a moment of the movement falls once the stops before it are counted.
+      const at = (t: number) => t + hold * STOPS.filter((stop) => t >= stop).length
+
+      const move = (shot: Shot, t: number, duration: number) =>
+        tl.to(pose, { ...shot, duration, ease: 'sine.inOut' }, at(t))
+      const set = (vars: Partial<Pose>, t: number, duration: number) =>
+        tl.to(pose, { ...vars, duration }, at(t))
       const steps = gsap.utils.toArray<HTMLElement>('.hm-step', el)
-      const step = (i: number, at: number, until: number) => {
-        tl.fromTo(steps[i], { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.035 }, at)
-        tl.to(steps[i], { opacity: 0, y: -drift, duration: 0.03 }, until)
+      const step = (i: number, t: number, until: number) => {
+        tl.fromTo(steps[i], { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.035 }, at(t))
+        tl.to(steps[i], { opacity: 0, y: -drift, duration: 0.03 }, at(until))
       }
+      // The view keeps easing round during a stop, so the page never feels stuck.
+      const dwell = (i: number, vars: Partial<Pose>) =>
+        tl.to(pose, { ...vars, duration: hold }, at(STOPS[i]) - hold)
 
       // 1. Comes apart
       tl.to('.hm-cue', { autoAlpha: 0, duration: 0.03 }, 0)
@@ -161,6 +182,7 @@ export function HeroModel({ scrolled, onPhoto, onFail }: Props) {
       set({ above: 0 }, 0.2, 0.1)
       set({ xray: 1 }, 0.27, 0.07)
       step(0, 0.29, 0.385)
+      dwell(0, { yaw: shots.foundations.yaw + 0.12 })
 
       // 3. Frame
       move(shots.frame, 0.36, 0.15)
@@ -168,6 +190,7 @@ export function HeroModel({ scrolled, onPhoto, onFail }: Props) {
       set({ slab: 0 }, 0.34, 0.02)
       set({ above: 1 }, 0.375, 0.115)
       step(1, 0.45, 0.545)
+      dwell(1, { yaw: shots.frame.yaw + 0.14 })
 
       // 4. Floors: the camera swings overhead and the upper storeys lift away
       move(shots.floors, 0.52, 0.16)
@@ -176,6 +199,7 @@ export function HeroModel({ scrolled, onPhoto, onFail }: Props) {
       set({ cut: 1 }, 0.53, 0.11)
       set({ plan: 1 }, 0.62, 0.05)
       step(2, 0.635, 0.72)
+      dwell(2, { fitW: shots.floors.fitW * 0.95, fitH: shots.floors.fitH * 0.95 })
 
       // 5. Comes together, square to the front
       move(shots.front, 0.7, 0.15)
@@ -185,9 +209,9 @@ export function HeroModel({ scrolled, onPhoto, onFail }: Props) {
       set({ ground: 1 }, 0.79, 0.06)
 
       // 6. The front opens into the photo
-      tl.to(reveal, { slit: 1, duration: 0.045, ease: 'power1.inOut' }, 0.865)
-      tl.to(reveal, { grow: 1, duration: 0.075, ease: 'power1.in' }, 0.905)
-      tl.fromTo('.hm-place', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.02 }, 0.98)
+      tl.to(reveal, { slit: 1, duration: 0.045, ease: 'power1.inOut' }, at(0.865))
+      tl.to(reveal, { grow: 1, duration: 0.075, ease: 'power1.in' }, at(0.905))
+      tl.fromTo('.hm-place', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.02 }, at(0.98))
 
       sync()
       const watch = new ResizeObserver(sync)
@@ -199,8 +223,8 @@ export function HeroModel({ scrolled, onPhoto, onFail }: Props) {
       }
     }
 
-    mm.add('(min-aspect-ratio: 1/1)', () => build(WIDE, 32))
-    mm.add('not all and (min-aspect-ratio: 1/1)', () => build(TALL, 0))
+    mm.add('(min-aspect-ratio: 1/1)', () => build(WIDE, 32, 70 / 300))
+    mm.add('not all and (min-aspect-ratio: 1/1)', () => build(box.clientHeight <= 780 ? SHORT : TALL, 0, 70 / 240))
     return () => mm.revert()
   }, [pose, onPhoto])
 

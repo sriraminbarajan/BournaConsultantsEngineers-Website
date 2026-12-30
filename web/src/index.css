@@ -434,8 +434,8 @@ button {
 /* ----- 3D model hero ----- */
 .hero-model {
   position: relative;
-  /* The stage stays put for this much extra scrolling. */
-  height: calc(100lvh + 320svh);
+  /* The stage stays put while the page scrolls: 300 for the movement, plus three stops of 70. */
+  height: calc(100lvh + 510svh);
   background: var(--paper);
 }
 
@@ -575,7 +575,7 @@ button {
 /* Upright screens: text at the top, model underneath. */
 @media not all and (min-aspect-ratio: 1/1) {
   .hero-model {
-    height: calc(100lvh + 260svh);
+    height: calc(100lvh + 450svh); /* 240 of movement and three stops */
   }
 
   .hm-intro,
@@ -632,6 +632,18 @@ button {
     font-size: 1rem;
   }
 
+}
+
+/* Narrow phones: smaller captions, so the model has room below them. */
+@media (max-width: 400px) and (max-aspect-ratio: 1/1) {
+  .hm-step h2 {
+    font-size: 2rem;
+  }
+
+  .hm-step p {
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
 }
 
 /* Phones held sideways */
