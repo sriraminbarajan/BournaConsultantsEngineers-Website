@@ -9,7 +9,8 @@ import { LogoMarquee, type ClientLogo } from './components/LogoMarquee'
 import { Wordmark } from './components/Wordmark'
 import { HeroModel } from './components/HeroModel'
 import { HeroPhotos } from './components/HeroPhotos'
-import { ServiceDiagram, type DiagramKind } from './components/ServiceDiagram'
+import { ServiceModel } from './components/iso/ServiceModel'
+import type { ModelKind } from './components/iso/models'
 import { useSectionMotion } from './components/motion/useSectionMotion'
 import clientLogos from './data/clientLogos.json'
 import {
@@ -29,8 +30,8 @@ type ClientTab = 'Architects' | 'Builders'
 
 gsap.registerPlugin(Flip)
 
-/** One line diagram per service, in the order the services are listed. */
-const SERVICE_DIAGRAMS: DiagramKind[] = ['beam', 'section', 'plan', 'tank']
+/** One small model per service, in the order the services are listed. */
+const SERVICE_MODELS: ModelKind[] = ['frame', 'plan', 'collaboration', 'tank']
 
 const logos = clientLogos as ClientLogo[]
 const architectLogos = logos.filter((logo) => logo.category === 'architect')
@@ -247,7 +248,6 @@ function App() {
 
         <section className="section about" id="about">
           <div className="wrap">
-            <p className="section-label">About</p>
             <h2 className="section-title">A practice built on structural judgement.</h2>
             <p className="section-lead">
               From West Mambalam, Bourna has supported architects and builders with independent
@@ -283,7 +283,6 @@ function App() {
 
         <section className="section practice" id="practice">
           <div className="wrap">
-            <p className="section-label">Practice</p>
             <h2 className="section-title">Nearly four decades of continuous work.</h2>
             <p className="section-lead">
               Longevity is the trust argument in structural engineering. This is how Bourna got here.
@@ -305,7 +304,6 @@ function App() {
         <section className="section services" id="services">
           <div className="wrap">
             <div className="services-head">
-              <p className="section-label">Services</p>
               <h2 className="section-title">Design that holds the building together.</h2>
               <p className="section-lead">
                 End-to-end structural consultancy for promoters, architects, and institutions —
@@ -315,7 +313,7 @@ function App() {
             <div className="services-list">
               {services.map((service) => (
                 <article className="service-item" key={service.title}>
-                  <ServiceDiagram kind={SERVICE_DIAGRAMS[services.indexOf(service) % SERVICE_DIAGRAMS.length]} />
+                  <ServiceModel kind={SERVICE_MODELS[services.indexOf(service) % SERVICE_MODELS.length]} />
                   <h3>{service.title}</h3>
                   <p>{service.text}</p>
                 </article>
@@ -328,7 +326,6 @@ function App() {
           <div className="wrap">
             <div className="work-head">
               <div>
-                <p className="section-label">Selected work</p>
                 <h2 className="section-title">Projects across typologies and scales.</h2>
               </div>
               <p className="work-note">
@@ -365,7 +362,6 @@ function App() {
 
         <section className="section clients" id="clients">
           <div className="wrap">
-            <p className="section-label">Clients</p>
             <h2 className="section-title">Trusted by architects and builders.</h2>
             <p className="section-lead">
               Practices and promoters Bourna has worked with over the years.
@@ -412,7 +408,6 @@ function App() {
 
         <section className="section contact" id="contact">
           <div className="wrap">
-            <p className="section-label">Contact</p>
             <h2 className="section-title">Discuss your next structure.</h2>
             <p className="section-lead">
               Reach the office in West Mambalam for structural design enquiries and collaboration.
@@ -452,19 +447,19 @@ function App() {
                   {whatsappUrl ? ', or WhatsApp' : ''}? We respond during office hours.
                 </p>
                 <div className="contact-actions">
-                  <a className="btn btn-primary" href={firm.phoneHref}>
+                  <a className="btn btn-solid" href={firm.phoneHref}>
                     Call office
                   </a>
                   {whatsappUrl ? (
-                    <a className="btn btn-ghost" href={whatsappUrl} target="_blank" rel="noreferrer">
+                    <a className="btn btn-outline" href={whatsappUrl} target="_blank" rel="noreferrer">
                       WhatsApp
                     </a>
                   ) : (
-                    <a className="btn btn-ghost" href={`mailto:${firm.email}`}>
+                    <a className="btn btn-outline" href={`mailto:${firm.email}`}>
                       Email us
                     </a>
                   )}
-                  <a className="btn btn-ghost" href={firm.profilePdf} download>
+                  <a className="btn btn-outline" href={firm.profilePdf} download>
                     Download profile (PDF)
                   </a>
                 </div>

@@ -13,7 +13,6 @@ export function Careers() {
   return (
     <section className="careers">
       <div className="wrap">
-        <p className="section-label">Careers</p>
         <h1 className="section-title">Open roles</h1>
         <p className="section-lead">
           Drafting positions at the West Mambalam office. Send your CV from the listing below.

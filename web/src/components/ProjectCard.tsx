@@ -79,16 +79,15 @@ export function ProjectCard({ project, onOpen }: Props) {
         )}
       </div>
       <div className="project-meta">
-        <p className="project-type">{project.type}</p>
         <h3>
           <button type="button" className="project-title-btn" onClick={(e) => onOpen(project, e.currentTarget.getBoundingClientRect())}>
             {project.name}
           </button>
         </h3>
         <p>
-          {project.location}
-          {project.detail ? ` · ${project.detail}` : ''}
+          {project.type}, {project.location}
         </p>
+        {project.detail && <p>{project.detail}</p>}
       </div>
     </article>
   )

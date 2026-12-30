@@ -5,13 +5,15 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 gsap.registerPlugin(ScrollTrigger)
 
 /**
- * Quiet motion for the stats and the practice timeline.
+ * Motion for the sections below the hero.
  * - Stats: a dimension line runs under each figure as it enters view.
- * - Timeline: the green rule draws down as you scroll, and each year marker fills when reached.
+ * - Practice: the grid line draws as you scroll, and each marker fills as the line reaches it.
+ * - Work: each photo opens from the middle, like the front of the hero model.
  * Reduced motion shows everything in its finished state.
  */
 export function useSectionMotion() {
   useLayoutEffect(() => {
+    let photos: IntersectionObserver | undefined
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia()
 
@@ -33,9 +35,11 @@ export function useSectionMotion() {
           )
         })
 
-        // The rule is the list's ::before, scaled by the --rule custom property.
+        // The grid line is the list's ::before, scaled by the --rule custom property.
         const timeline = document.querySelector<HTMLElement>('.timeline')
         if (timeline) {
+          const items = gsap.utils.toArray<HTMLElement>('.timeline-item')
+          const across = window.matchMedia('(min-width: 861px)')
           gsap.fromTo(
             timeline,
             { '--rule': 0 },
@@ -44,22 +48,39 @@ export function useSectionMotion() {
               ease: 'none',
               scrollTrigger: {
                 trigger: timeline,
-                start: 'top 75%',
-                end: 'bottom 70%',
+                start: 'top 85%',
+                end: () => (across.matches ? 'top 40%' : 'bottom 70%'),
                 scrub: 0.5,
+              },
+              onUpdate() {
+                const drawn = this.progress()
+                items.forEach((item, i) => {
+                  if (drawn > i / items.length) item.classList.add('is-reached')
+                })
               },
             },
           )
         }
 
-        gsap.utils.toArray<HTMLElement>('.timeline-item').forEach((item) => {
-          ScrollTrigger.create({
-            trigger: item,
-            start: 'top 78%',
-            once: true,
-            onEnter: () => item.classList.add('is-reached'),
-          })
+        // An observer, not a scroll position, so filtering can move cards without hiding any.
+        const cards = document.querySelectorAll<HTMLElement>('.work-grid .project')
+        photos = new IntersectionObserver(
+          (entries) =>
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return
+              entry.target.classList.remove('is-closed')
+              photos?.unobserve(entry.target)
+            }),
+          { rootMargin: '0px 0px -12% 0px' },
+        )
+        cards.forEach((card) => {
+          card.classList.add('is-closed')
+          photos?.observe(card)
         })
+        return () => {
+          photos?.disconnect()
+          cards.forEach((card) => card.classList.remove('is-closed'))
+        }
       })
     })
 
