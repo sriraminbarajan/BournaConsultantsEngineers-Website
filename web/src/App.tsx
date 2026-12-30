@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { Flip } from 'gsap/Flip'
 import { CountUp } from './components/CountUp'
@@ -7,7 +7,8 @@ import { ProjectLightbox } from './components/ProjectLightbox'
 import { Careers } from './components/Careers'
 import { LogoMarquee, type ClientLogo } from './components/LogoMarquee'
 import { Wordmark } from './components/Wordmark'
-import { HeroTrace } from './components/HeroTrace'
+import { HeroModel } from './components/HeroModel'
+import { HeroPhotos } from './components/HeroPhotos'
 import { ServiceDiagram, type DiagramKind } from './components/ServiceDiagram'
 import { useSectionMotion } from './components/motion/useSectionMotion'
 import clientLogos from './data/clientLogos.json'
@@ -16,7 +17,6 @@ import {
   builderClients,
   featuredProjects,
   firm,
-  heroImages,
   nav,
   principal,
   services,
@@ -36,6 +36,17 @@ const logos = clientLogos as ClientLogo[]
 const architectLogos = logos.filter((logo) => logo.category === 'architect')
 const builderLogos = logos.filter((logo) => logo.category === 'builder')
 
+function canShowModel() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
+  try {
+    const gl = document.createElement('canvas').getContext('webgl2')
+    gl?.getExtension('WEBGL_lose_context')?.loseContext()
+    return gl !== null
+  } catch {
+    return false
+  }
+}
+
 function App() {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -46,12 +57,10 @@ function App() {
   const flipState = useRef<ReturnType<typeof Flip.getState> | null>(null)
   const progressRef = useRef<HTMLDivElement>(null)
   const headerRef = useRef<HTMLElement>(null)
-  const [heroIndex, setHeroIndex] = useState(0)
-  // The structural trace plays once per page load; the slideshow waits for it.
-  const [traceDone, setTraceDone] = useState(
-    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-  )
-  const slidAlready = useRef(false)
+  // The 3D hero needs motion and WebGL. Everyone else gets the photo hero.
+  const [hero, setHero] = useState<'model' | 'photos'>(() => (canShowModel() ? 'model' : 'photos'))
+  const [onPhoto, setOnPhoto] = useState(false)
+  const showPhotos = useCallback(() => setHero('photos'), [])
 
   useSectionMotion()
 
@@ -90,20 +99,6 @@ function App() {
       window.removeEventListener('keydown', onKey)
     }
   }, [menuOpen])
-
-  useEffect(() => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reduce || !traceDone || heroImages.length < 2) return
-    // The first photo has already been on screen during the trace, so it moves on sooner.
-    const id = window.setTimeout(
-      () => {
-        slidAlready.current = true
-        setHeroIndex((i) => (i + 1) % heroImages.length)
-      },
-      slidAlready.current ? 5500 : 2500,
-    )
-    return () => window.clearTimeout(id)
-  }, [heroIndex, traceDone])
 
   // Filtering: on desktop the remaining cards glide to their new places (Flip).
   // Phones and reduced motion change the filter instantly.
@@ -154,7 +149,8 @@ function App() {
         ref={headerRef}
         className={[
           'site-header',
-          onCareers ? '' : 'is-hero-light',
+          !onCareers && hero === 'photos' ? 'is-hero-light' : '',
+          !onCareers && hero === 'model' && !onPhoto ? 'is-on-paper' : '',
           onCareers || scrolled ? 'is-scrolled' : '',
           menuOpen ? 'is-menu-open' : '',
         ]
@@ -212,38 +208,11 @@ function App() {
           <Careers />
         ) : (
           <>
-        <section className="hero" aria-label="Introduction">
-          <div className="hero-slides" aria-hidden="true">
-            {heroImages.map((src, i) => (
-              <div
-                key={src}
-                className={['hero-slide', i === heroIndex ? 'is-active' : ''].join(' ')}
-                style={{ backgroundImage: `url(${src})` }}
-              />
-            ))}
-          </div>
-          <div className="hero-bg" aria-hidden="true" />
-          <div className="hero-beam" aria-hidden="true" />
-          {!traceDone && <HeroTrace photo={heroImages[0]} onDone={() => setTraceDone(true)} />}
-          <div className="hero-content">
-            <div
-              className={['hero-brand-wrap', scrolled ? 'is-exiting' : ''].join(' ')}
-              aria-hidden={scrolled}
-            >
-              <Wordmark variant="light" className="hero-brand" />
-            </div>
-            <h1>{firm.tagline}</h1>
-            <p className="hero-support">{firm.support}</p>
-            <div className="hero-actions">
-              <a className="btn btn-primary" href="#work">
-                View work
-              </a>
-              <a className="btn btn-ghost" href="#contact">
-                Contact
-              </a>
-            </div>
-          </div>
-        </section>
+        {hero === 'model' ? (
+          <HeroModel scrolled={scrolled} onPhoto={setOnPhoto} onFail={showPhotos} />
+        ) : (
+          <HeroPhotos scrolled={scrolled} />
+        )}
 
         <section className="stats" aria-label="Practice highlights">
           <div className="wrap stats-grid">
