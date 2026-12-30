@@ -14,7 +14,7 @@ const ModelStage = lazy(() => import('./model/ModelStage'))
 const STEPS = [
   {
     title: 'Foundations',
-    text: 'Where the building meets the ground. We design the footings and detail the steel inside them.',
+    text: 'Piles carry the building down to firm ground. We design the piles and their caps, and detail the steel inside them.',
   },
   {
     title: 'Frame',
@@ -35,9 +35,9 @@ const planLevel = CUT_STOREY * STOREY
 /** Wide screens: text on the left, building on the right. */
 const WIDE: Shots = {
   open: { yaw: 0.62, pitch: 0.2, fov: 20, tx: 0, ty: 18, tz: 0, fitW: 78, fitH: 57, fx: 0.7, fy: 0.55 },
-  apart: { yaw: 0.86, pitch: 0.27, fov: 20, tx: 0, ty: 26, tz: 0, fitW: 96, fitH: 74, fx: 0.62, fy: 0.54 },
-  foundations: { yaw: 0.52, pitch: 0.26, fov: 28, tx: 2, ty: -0.8, tz: 0, fitW: 50, fitH: 24, fx: 0.76, fy: 0.52 },
-  frame: { yaw: 0.98, pitch: 0.06, fov: 32, tx: -1, ty: 16.5, tz: 0, fitW: 78, fitH: 53, fx: 0.7, fy: 0.56 },
+  apart: { yaw: 0.86, pitch: 0.27, fov: 20, tx: 0, ty: 21, tz: 0, fitW: 104, fitH: 92, fx: 0.62, fy: 0.53 },
+  foundations: { yaw: 0.52, pitch: 0.26, fov: 28, tx: 1, ty: -5.6, tz: 0, fitW: 59, fitH: 34, fx: 0.71, fy: 0.54 },
+  frame: { yaw: 0.98, pitch: 0.06, fov: 32, tx: -1, ty: 11.5, tz: 0, fitW: 84, fitH: 71, fx: 0.7, fy: 0.53 },
   floors: { yaw: 0, pitch: Math.PI / 2, fov: 4, tx: -1.4, ty: planLevel, tz: -1.4, fitW: 56, fitH: 28, fx: 0.65, fy: 0.54 },
   front: { yaw: 0, pitch: 0, fov: 12, ...faceMiddle, fitW: 40, fitH: 53, fx: 0.5, fy: 0.56 },
 }
@@ -45,9 +45,9 @@ const WIDE: Shots = {
 /** Upright screens: text on top, building below it. */
 const TALL: Shots = {
   open: { yaw: 0.62, pitch: 0.2, fov: 20, tx: 0.6, ty: 17, tz: 0, fitW: 34, fitH: 78, fx: 0.5, fy: 0.72 },
-  apart: { yaw: 0.86, pitch: 0.27, fov: 20, tx: 0, ty: 26, tz: 0, fitW: 34, fitH: 78, fx: 0.5, fy: 0.54 },
-  foundations: { yaw: 0.62, pitch: 0.3, fov: 28, tx: 3, ty: -0.8, tz: 1, fitW: 17, fitH: 26, fx: 0.5, fy: 0.6 },
-  frame: { yaw: 1.02, pitch: 0.1, fov: 30, tx: 0, ty: 16.5, tz: 0, fitW: 31, fitH: 62, fx: 0.5, fy: 0.64 },
+  apart: { yaw: 0.86, pitch: 0.27, fov: 20, tx: 0, ty: 21, tz: 0, fitW: 36, fitH: 92, fx: 0.5, fy: 0.54 },
+  foundations: { yaw: 0.62, pitch: 0.3, fov: 28, tx: 3, ty: -6, tz: 1, fitW: 18, fitH: 39, fx: 0.5, fy: 0.62 },
+  frame: { yaw: 1.02, pitch: 0.1, fov: 30, tx: 0, ty: 11.5, tz: 0, fitW: 35, fitH: 82, fx: 0.5, fy: 0.62 },
   // The plan is turned to stand upright, so it fills a phone.
   floors: { yaw: Math.PI / 2, pitch: Math.PI / 2, fov: 4, tx: -1.4, ty: planLevel, tz: -1.4, fitW: 23.5, fitH: 46, fx: 0.5, fy: 0.59 },
   front: { yaw: 0, pitch: 0, fov: 12, ...faceMiddle, fitW: 23, fitH: 56, fx: 0.5, fy: 0.55 },

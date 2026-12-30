@@ -25,7 +25,7 @@ export type Pose = {
   ground: number
   /** 0 = foundations hidden, 1 = fully shown. */
   found: number
-  /** 1 = footing concrete is see-through, showing the reinforcement. */
+  /** 1 = the front row of piles and caps is see-through, showing the reinforcement. */
   xray: number
   /** 0 = only the foundations and lowest columns, 1 = built up to the top storey. */
   above: number

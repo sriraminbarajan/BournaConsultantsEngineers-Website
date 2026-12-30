@@ -87,6 +87,23 @@ class Batch {
     return this
   }
 
+  /** Upright round shaft from y0 up to y1. Its sides are outlined separately, see `shaftOutlines`. */
+  shaft(cx: number, cz: number, r: number, y0: number, y1: number, sides = 16) {
+    const base = this.pos.length / 3
+    for (let k = 0; k <= sides; k++) {
+      const a = (k / sides) * Math.PI * 2
+      const [c, s] = [Math.cos(a), Math.sin(a)]
+      this.pos.push(cx + c * r, y0, cz + s * r, cx + c * r, y1, cz + s * r)
+      this.nor.push(c, 0, s, c, 0, s)
+      if (k === sides) break
+      const i = base + k * 2
+      this.idx.push(i, i + 1, i + 3, i, i + 3, i + 2)
+      const b = ((k + 1) / sides) * Math.PI * 2
+      this.line([cx + c * r, y0, cz + s * r], [cx + Math.cos(b) * r, y0, cz + Math.sin(b) * r])
+    }
+    return this
+  }
+
   line(a: number[], b: number[]) {
     this.lin.push(...a, ...b)
     return this
@@ -326,13 +343,23 @@ function buildSlab(wing: boolean) {
   return new Batch().box((LEFT + right) / 2, STOREY - SLAB_T / 2, 0, w, SLAB_T, FRONT - BACK + OVERHANG * 2)
 }
 
-const FOOTING_DEPTH = 3.1
+const PILE_R = 0.3
+/** Piles stand three diameters apart. */
+const PILE_GAP = PILE_R * 6
+const CAP_TOP = -1.3
+const CAP_BOTTOM = -2.4
+const PILE_TOE = -14.4
 
-/** Pad footings under every column, one raft under the core, and tie beams between them. */
+/**
+ * Bored piles under a cap at every column, one large piled cap under the core, and tie beams between them.
+ * Only the front row turns see-through, so its steel is read against the solid piles behind.
+ */
 function buildFoundations() {
-  const pads = new Batch()
+  const concrete = new Batch()
+  const front = new Batch()
   const stubs = new Batch()
   const steel = new Batch()
+  const piles: [number, number][] = []
 
   const mat = (cx: number, cz: number, size: number, y: number, step: number) => {
     const half = size / 2 - 0.12
@@ -343,9 +370,9 @@ function buildFoundations() {
       steel.box(cx, y + 0.045, cz + o, half * 2, 0.045, 0.045, false)
     }
   }
-  const cage = (cx: number, cz: number) => {
+  const columnCage = (cx: number, cz: number) => {
     const o = COLUMN / 2 - 0.07
-    const y0 = -FOOTING_DEPTH + 0.14
+    const y0 = CAP_BOTTOM + 0.2
     for (const [dx, dz] of [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [0, 1], [1, 1]]) {
       steel.box(cx + dx * o, y0 / 2, cz + dz * o, 0.05, -y0, 0.05, false)
     }
@@ -356,22 +383,52 @@ function buildFoundations() {
       }
     }
   }
+  /** Upright bars running up into the cap, wrapped in a spiral tie. */
+  const pileCage = (cx: number, cz: number) => {
+    const r = PILE_R - 0.08
+    const y0 = PILE_TOE + 0.15
+    const y1 = CAP_BOTTOM + 0.7
+    for (let k = 0; k < 6; k++) {
+      const a = (k / 6) * Math.PI * 2
+      steel.box(cx + Math.cos(a) * r, (y0 + y1) / 2, cz + Math.sin(a) * r, 0.04, y1 - y0, 0.04, false)
+    }
+    const [turn, pitch] = [8, 0.4]
+    const at = (k: number) => {
+      const a = (k / turn) * Math.PI * 2
+      return [cx + Math.cos(a) * r, y0 + (k / turn) * pitch, cz + Math.sin(a) * r]
+    }
+    const n = Math.floor(((CAP_BOTTOM - y0) / pitch) * turn)
+    for (let k = 0; k < n; k++) steel.line(at(k), at(k + 1))
+  }
+  /** A square cap over `n` by `n` piles. */
+  const pileCap = (cx: number, cz: number, n: number, gap: number, shown = false) => {
+    const size = (n - 1) * gap + PILE_R * 2 + 0.3
+    const batch = shown ? front : concrete
+    batch.box(cx, (CAP_TOP + CAP_BOTTOM) / 2, cz, size, CAP_TOP - CAP_BOTTOM, size)
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) {
+        const x = cx + (i - (n - 1) / 2) * gap
+        const z = cz + (j - (n - 1) / 2) * gap
+        batch.shaft(x, z, PILE_R, PILE_TOE, CAP_BOTTOM)
+        if (shown) pileCage(x, z)
+        piles.push([x, z])
+      }
+    }
+    return size
+  }
 
   GRID_X.forEach((x, i) =>
     GRID_Z.forEach((z, j) => {
-      const onRaft = (i === 1 || i === 2) && (j === 1 || j === 2)
-      const bottom = onRaft ? -FOOTING_DEPTH + 1 : -FOOTING_DEPTH + 1.05
-      stubs.box(x, bottom / 2, z, COLUMN, -bottom, COLUMN)
-      cage(x, z)
-      if (onRaft) return
-      pads.box(x, -FOOTING_DEPTH + 0.3, z, 2.8, 0.6, 2.8)
-      pads.box(x, -FOOTING_DEPTH + 0.825, z, 1.5, 0.45, 1.5)
-      mat(x, z, 2.8, -FOOTING_DEPTH + 0.12, 0.26)
+      stubs.box(x, CAP_TOP / 2, z, COLUMN, -CAP_TOP, COLUMN)
+      if ((i === 1 || i === 2) && (j === 1 || j === 2)) return
+      const shown = z === FRONT
+      const size = pileCap(x, z, 2, PILE_GAP, shown)
+      if (!shown) return
+      columnCage(x, z)
+      mat(x, z, size, CAP_BOTTOM + 0.14, 0.26)
     }),
   )
-  pads.box(-5, -FOOTING_DEPTH + 0.5, 0, 7.8, 1, 7.8)
-  mat(-5, 0, 7.8, -FOOTING_DEPTH + 0.12, 0.38)
-  mat(-5, 0, 7.8, -FOOTING_DEPTH + 0.84, 0.38)
+  pileCap(-5, 0, 4, 2.2)
 
   const clear = BAY - COLUMN
   GRID_X.forEach((x, i) =>
@@ -380,7 +437,36 @@ function buildFoundations() {
       if (j < GRID_Z.length - 1) stubs.box(x, -0.35, z + BAY / 2, BEAM_W, 0.45, clear)
     }),
   )
-  return { pads, stubs, steel }
+  return { concrete, front, stubs, steel, piles }
+}
+
+/** The two side lines of each round pile. The shader keeps them on the outline as the camera turns. */
+function shaftOutlines(piles: [number, number][], r: number, y0: number, y1: number) {
+  const pos: number[] = []
+  const side: number[] = []
+  for (const [x, z] of piles) {
+    for (const s of [-r, r]) {
+      pos.push(x, y0, z, x, y1, z)
+      side.push(s, s)
+    }
+  }
+  const shape = new BufferGeometry()
+  shape.setAttribute('position', new Float32BufferAttribute(pos, 3))
+  shape.setAttribute('side', new Float32BufferAttribute(side, 1))
+  const material = lineMaterial(0.85)
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute float side;')
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        vec2 toCamera = normalize(cameraPosition.xz - position.xz);
+        transformed.xz += vec2(-toCamera.y, toCamera.x) * side;`,
+      )
+  }
+  const lines = new LineSegments(shape, material)
+  lines.frustumCulled = false
+  return lines
 }
 
 /** Grid lines, hidden beam lines, stairs and lifts, drawn just above the slab. */
@@ -562,12 +648,13 @@ export function createBuilding(): Building {
   // Foundations hang from ground level, so scaling them makes them grow downwards.
   const foundation = new Group()
   const f = buildFoundations()
-  const pads = new Part(f.pads.solid(), f.pads.edges(), solidMaterial(CONCRETE), lineMaterial(0.85))
+  const concrete = new Part(f.concrete.solid(), f.concrete.edges(), solidMaterial(CONCRETE), lineMaterial(0.85))
+  const front = new Part(f.front.solid(), f.front.edges(), solidMaterial(CONCRETE), lineMaterial(0.85))
   const stubs = new Part(f.stubs.solid(), f.stubs.edges(), solidMaterial(FRAME), lineMaterial(0.9))
-  const steel = new Part(f.steel.solid(), null, solidMaterial(STEEL), null, false)
-  // The steel must be drawn before the see-through concrete around it.
-  steel.group.children[0].renderOrder = -2
-  foundation.add(steel.group, stubs.group, pads.group)
+  const steel = new Part(f.steel.solid(), f.steel.edges(), solidMaterial(STEEL), lineMaterial(0.6), false)
+  // The see-through concrete is drawn last, over its steel and everything behind it.
+  front.group.children.forEach((c) => (c.renderOrder = 1))
+  foundation.add(steel.group, stubs.group, concrete.group, front.group, shaftOutlines(f.piles, PILE_R, PILE_TOE, CAP_BOTTOM))
   root.add(foundation)
 
   // Plan linework sits on the slab under the cut storey.
@@ -601,7 +688,7 @@ export function createBuilding(): Building {
 
   // Ground: only a soft shadow on the page colour, a few trees and thin site lines.
   const ground = new Group()
-  const shadowMaterial = new ShadowMaterial({ color: new Color(INK), transparent: true })
+  const shadowMaterial = new ShadowMaterial({ color: new Color(INK), transparent: true, depthWrite: false })
   const floor = new Mesh(new PlaneGeometry(220, 220), shadowMaterial)
   floor.rotation.x = -Math.PI / 2
   floor.position.y = -0.02
@@ -679,7 +766,8 @@ export function createBuilding(): Building {
     foundation.visible = pose.found > 0.002
     foundation.scale.y = Math.max(pose.found, 0.002)
     foundation.position.y = -2.2 * pose.spread
-    pads.fade(1 - 0.84 * pose.xray, 1)
+    concrete.fade(1)
+    front.fade(1 - 0.84 * pose.xray, 1)
     stubs.fade(1)
     steel.fade(pose.xray)
 
